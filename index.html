@@ -17,281 +17,133 @@
       --bg-canvas: #05080f;
       --bg-surface: #0b1120;
       --bg-surface-2: #111a2e;
-      --bg-surface-3: #17223b;
       --bg-input: #070b14;
       --line: rgba(148, 163, 184, 0.14);
       --line-strong: rgba(148, 163, 184, 0.28);
       --ink: #f8fafc;
       --ink-2: #94a3b8;
-      --ink-3: #64748b;
       --accent: #3b82f6;
-      --accent-2: #2563eb;
-      --accent-soft: rgba(59, 130, 246, 0.14);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
       --ok: #10b981;
       --ok-soft: rgba(16, 185, 129, 0.14);
       --warn: #f59e0b;
       --warn-soft: rgba(245, 158, 11, 0.14);
-      --r-xl: 18px;
-      --r-lg: 14px;
-      --r-md: 10px;
-      --r-sm: 8px;
+      --r-xl: 18px; --r-lg: 14px; --r-md: 10px; --r-sm: 8px;
       --shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-canvas);
-      background-image:
-        radial-gradient(900px 460px at 15% -10%, rgba(59, 130, 246, 0.16), transparent 60%),
-        radial-gradient(700px 420px at 90% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-      color: var(--ink);
-      padding: 16px 18px 42px;
-      min-height: 100dvh;
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      background: var(--bg-canvas); color: var(--ink);
+      padding: 16px 18px 42px; min-height: 100dvh; font-size: 14px; line-height: 1.5;
     }
-
     .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
-
-    .ico {
-      width: 16px; height: 16px; flex: 0 0 auto;
-      stroke: currentColor; fill: none; stroke-width: 1.85;
-      stroke-linecap: round; stroke-linejoin: round;
-    }
-    .ico-lg { width: 22px; height: 22px; }
-    .ico-sm { width: 14px; height: 14px; }
-
     .card, .topbar, .nav-tabs {
-      background: rgba(11, 17, 32, 0.9);
-      border: 1px solid var(--line);
-      border-radius: var(--r-xl);
-      padding: 18px 20px;
-      margin-bottom: 14px;
-      backdrop-filter: blur(14px);
-      box-shadow: var(--shadow);
+      background: rgba(11, 17, 32, 0.92); border: 1px solid var(--line);
+      border-radius: var(--r-xl); padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
-
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-
     .brand { display: flex; align-items: center; gap: 13px; }
-    .brand-icon {
-      width: 44px; height: 44px; border-radius: var(--r-md);
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(37, 99, 235, 0.08));
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      display: flex; align-items: center; justify-content: center;
-      color: #93c5fd;
-    }
-    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-title { font-size: 16px; font-weight: 800; }
     .brand-sub { font-size: 12px; color: var(--ink-2); }
-
     .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-    .pill-user {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 8px 13px; border-radius: 999px;
-      background: rgba(245, 158, 11, 0.11);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fbbf24; font-weight: 700; font-size: 12.5px;
-    }
-    .pill-live {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 8px 12px; border-radius: 999px;
-      background: var(--ok-soft); border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #34d399; font-weight: 600; font-size: 12.5px;
-    }
-    .dot-live {
-      width: 7px; height: 7px; border-radius: 50%; background: #10b981;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
-      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-    }
-
+    .pill-user { padding: 8px 13px; border-radius: 999px; background: rgba(245, 158, 11, 0.11); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-weight: 700; font-size: 12.5px; }
+    .pill-live { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; background: var(--ok-soft); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; font-weight: 600; font-size: 12.5px; }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
     .nav-tabs { display: flex; gap: 8px; padding: 7px; position: sticky; top: 10px; z-index: 30; }
-    .tab-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 9px 15px; border-radius: var(--r-md);
-      border: 1px solid transparent; background: transparent; color: var(--ink-2);
-      cursor: pointer; font-weight: 600; font-size: 13.5px; transition: all 0.16s ease;
-    }
-    .tab-btn:hover { background: var(--bg-surface-2); color: var(--ink); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: #fff; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
-    }
-
+    .tab-btn { padding: 9px 15px; border-radius: var(--r-md); border: 1px solid transparent; background: transparent; color: var(--ink-2); cursor: pointer; font-weight: 600; font-size: 13.5px; }
+    .tab-btn.active { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
-
-    .board-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1.1fr 1.55fr 0.9fr 1.35fr 1.05fr;
-      gap: 10px; margin-bottom: 12px; align-items: end;
-    }
+    .board-grid { display: grid; grid-template-columns: 1.15fr 1.1fr 1.55fr 0.9fr 1.35fr 1.05fr; gap: 10px; margin-bottom: 12px; align-items: end; }
     .board-grid.has-pilot { grid-template-columns: 1.05fr 1fr 1.35fr 0.85fr 1.25fr 1fr 1fr; }
     .board-grid.loss-grid { grid-template-columns: 1.05fr 1fr 1.35fr 0.85fr 1.25fr 0.95fr 1.2fr; }
-    .board-grid > div { min-width: 0; grid-column: auto; }
-
-    @media (max-width: 1120px) {
-      .board-grid, .board-grid.has-pilot, .board-grid.loss-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 680px) {
-      .board-grid, .board-grid.has-pilot, .board-grid.loss-grid { grid-template-columns: 1fr; }
-    }
-
-    label { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 4px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    input, select, textarea {
-      width: 100%; padding: 0 10px; border-radius: var(--r-sm);
-      border: 1px solid var(--line); background: var(--bg-input);
-      color: var(--ink); height: 38px; font-family: inherit; font-size: 13px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
+    @media (max-width: 1120px) { .board-grid, .board-grid.has-pilot, .board-grid.loss-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .board-grid, .board-grid.has-pilot, .board-grid.loss-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 4px; font-weight: 600; }
+    input, select { width: 100%; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--bg-input); color: var(--ink); height: 38px; font-family: inherit; font-size: 13px; }
     input[disabled], select[disabled] { opacity: 0.65; cursor: not-allowed; }
-
-    .check-inline { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none; }
-    .check-inline input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-
-    button {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 7px 11px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
-      background: var(--accent); color: #fff; font-weight: 600; font-size: 12.5px;
-      cursor: pointer; min-height: 34px; transition: all 0.14s ease;
-    }
-    button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .check-inline { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+    .check-inline input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
+    button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--accent); color: #fff; font-weight: 600; font-size: 12.5px; cursor: pointer; min-height: 34px; }
     button.secondary { background: var(--bg-surface-2); color: var(--ink); }
     button.danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    button.danger-solid { background: linear-gradient(135deg, #ef4444, #b91c1c); border-color: rgba(254, 202, 202, 0.25); color: #fff; }
+    button.danger-solid { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
     button.ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     button.warn { background: var(--warn-soft); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
-    button.btn-primary-wide {
-      width: 100%; height: 42px; font-size: 13.5px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      border-color: rgba(147, 197, 253, 0.35); box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
-    }
-
+    button.btn-primary-wide { width: 100%; height: 42px; font-size: 13.5px; background: linear-gradient(135deg, #3b82f6, #2563eb); }
     .board-box { border: 1px dashed rgba(148, 163, 184, 0.26); background: rgba(7, 11, 20, 0.72); border-radius: var(--r-lg); padding: 14px; margin-bottom: 16px; }
     .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .section-title { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #f1f5f9; }
+    .section-title { font-size: 15px; font-weight: 700; }
     .section-title.green { color: #34d399; }
     .section-title.red { color: #f87171; }
-
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .kpi { background: rgba(17, 26, 46, 0.88); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .kpi-icon { width: 40px; height: 40px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
-    .kpi-icon.red { background: var(--danger-soft); color: #f87171; border-color: rgba(239, 68, 68, 0.25); }
-    .kpi-icon.amber { background: var(--warn-soft); color: #fbbf24; border-color: rgba(245, 158, 11, 0.25); }
+    .kpi { background: rgba(17, 26, 46, 0.88); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 15px 16px; }
     .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; }
-
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-    th { color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
-    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--ink-2); font-size: 11px; text-transform: uppercase; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); }
-
-    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--bg-surface-2); border: 1px solid var(--line); white-space: nowrap; }
+    .badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--bg-surface-2); border: 1px solid var(--line); white-space: nowrap; }
     .badge-ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     .badge-warn { background: var(--warn-soft); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
-    .badge-info { background: var(--accent-soft); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+    .badge-info { background: rgba(59, 130, 246, 0.14); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
     .badge-red { background: var(--danger-soft); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
-
     .auth-box { max-width: 470px; margin: 44px auto; padding: 26px; }
-    .auth-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; background: var(--bg-input); padding: 4px; border-radius: var(--r-md); border: 1px solid var(--line); }
-
-    .notice { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: var(--r-md); background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.25); color: #fbbf24; font-size: 12.5px; margin-bottom: 12px; }
-    .ok-box { padding: 11px 14px; border-radius: var(--r-md); background: var(--ok-soft); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; font-size: 12.5px; margin-bottom: 12px; }
+    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; background: var(--bg-input); padding: 4px; border-radius: var(--r-md); }
+    .notice { padding: 11px 14px; border-radius: var(--r-md); background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.25); color: #fbbf24; font-size: 12.5px; margin-bottom: 12px; }
+    .ok-box { padding: 11px 14px; border-radius: var(--r-md); background: var(--ok-soft); color: #34d399; font-size: 12.5px; margin-bottom: 12px; }
     .error { padding: 11px 14px; border-radius: var(--r-md); background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5; font-size: 12.5px; margin-bottom: 12px; }
     .toast-wrap { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
-    .toast { padding: 12px 14px; border-radius: var(--r-md); background: #0f172a; border: 1px solid var(--line-strong); color: var(--ink); font-size: 13px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; }
+    .toast { padding: 12px 14px; border-radius: var(--r-md); background: #0f172a; border: 1px solid var(--line-strong); font-size: 13px; }
     .toast.ok { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
     .toast.err { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
-
-    .modal-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 15, 0.72); backdrop-filter: blur(8px); animation: fadeIn 0.16s ease; }
-    .modal-card { width: 100%; max-width: 400px; background: rgba(11, 17, 32, 0.98); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--r-xl); padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
-    .modal-icon { width: 46px; height: 46px; border-radius: 12px; background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-    .modal-title { font-size: 16.5px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-    .modal-desc { font-size: 13.5px; color: var(--ink-2); margin-bottom: 20px; line-height: 1.5; }
+    .modal-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 15, 0.72); }
+    .modal-card { width: 100%; max-width: 400px; background: #0b1120; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--r-xl); padding: 22px; }
+    .modal-title { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
+    .modal-desc { font-size: 13.5px; color: var(--ink-2); margin-bottom: 20px; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
   </style>
 </head>
 <body>
-  <!-- ЕКРАН ВХОДУ ТА РЕЄСТРАЦІЇ -->
   <div id="authScreen" class="card auth-box">
-    <div class="auth-header">
-      <div class="brand-icon">
-        <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V6l-8-4z"/><path d="M9 12l2 2 4-4"/></svg>
-      </div>
-      <div>
-        <h2 id="authTitle" style="font-size:18px;">Вхід до системи БпЛА</h2>
-        <p class="brand-sub">Бригадний облік • Firestore: spartan3017ngu</p>
-      </div>
-    </div>
-
+    <h2 id="authTitle" style="font-size:18px;margin-bottom:4px;">Вхід до системи БпЛА</h2>
+    <p class="brand-sub" style="margin-bottom:14px;">Бригадний облік • Firestore: spartan3017ngu</p>
     <div class="auth-switch">
       <button type="button" id="modeLoginBtn" class="tab-btn active">Вхід</button>
       <button type="button" id="modeRegisterBtn" class="tab-btn">Реєстрація</button>
     </div>
-
     <div id="authError" class="error hidden"></div>
     <div id="authInfo" class="ok-box hidden"></div>
-
     <form id="loginForm">
-      <label for="loginEmail">Email</label>
-      <input id="loginEmail" type="email" autocomplete="username" required placeholder="docentngu@gmail.com">
-      <label for="loginPass" style="margin-top:10px;">Пароль</label>
-      <input id="loginPass" type="password" autocomplete="current-password" required placeholder="••••••••">
+      <label for="loginEmail">Email</label><input id="loginEmail" type="email" required>
+      <label for="loginPass" style="margin-top:10px;">Пароль</label><input id="loginPass" type="password" required>
       <button id="btnLogin" type="submit" class="btn-primary-wide" style="margin-top:16px;">Увійти</button>
     </form>
-
     <form id="registerForm" class="hidden">
-      <label for="regCallsign">Позивний / ПІБ</label>
-      <input id="regCallsign" required placeholder="Наприклад: Доцент / Олійник В.І.">
-      <label for="regUnit" style="margin-top:10px;">Підрозділ</label>
-      <select id="regUnit" required></select>
-      <label for="regEmail" style="margin-top:10px;">Email</label>
-      <input id="regEmail" type="email" autocomplete="email" required placeholder="pilot@brigade.ua">
-      <label for="regPass" style="margin-top:10px;">Пароль (мін. 6 символів)</label>
-      <input id="regPass" type="password" autocomplete="new-password" minlength="6" required placeholder="••••••••">
-      <label for="regPass2" style="margin-top:10px;">Підтвердження пароля</label>
-      <input id="regPass2" type="password" autocomplete="new-password" minlength="6" required placeholder="••••••••">
+      <label for="regCallsign">Позивний / ПІБ</label><input id="regCallsign" required>
+      <label for="regUnit" style="margin-top:10px;">Підрозділ</label><select id="regUnit" required></select>
+      <label for="regEmail" style="margin-top:10px;">Email</label><input id="regEmail" type="email" required>
+      <label for="regPass" style="margin-top:10px;">Пароль (мін. 6 символів)</label><input id="regPass" type="password" minlength="6" required>
+      <label for="regPass2" style="margin-top:10px;">Підтвердження пароля</label><input id="regPass2" type="password" minlength="6" required>
       <button id="btnRegister" type="submit" class="btn-primary-wide" style="margin-top:16px;">Зареєструватися</button>
-      <p class="brand-sub" style="margin-top:10px;">Після реєстрації профіль очікує активації адміністратором.</p>
     </form>
   </div>
 
-  <!-- ОСНОВНИЙ ДОДАТОК -->
   <div id="mainApp" class="hidden">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon">
-          <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M5 5l4 4M19 5l-4 4M5 19l4-4M19 19l-4-4"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/></svg>
-        </div>
         <div>
           <div class="brand-title">Єдина система обліку БпЛА бригади</div>
           <div id="userSubMeta" class="brand-sub"></div>
         </div>
       </div>
-
       <div class="row">
-        <span id="userBadge" class="pill-user"><span id="userBadgeText">Користувач • Роль</span></span>
+        <span id="userBadge" class="pill-user"><span id="userBadgeText"></span></span>
         <span class="pill-live"><span class="dot-live"></span>Realtime</span>
-        <select id="globalUavFilter" class="hidden" style="width:auto; min-width:190px; height:38px;"></select>
-        <select id="globalUnitFilter" class="hidden" style="width:auto; min-width:150px; height:38px;"></select>
+        <select id="globalUavFilter" class="hidden" style="width:auto;min-width:190px;height:38px;"></select>
+        <select id="globalUnitFilter" class="hidden" style="width:auto;min-width:150px;height:38px;"></select>
         <button id="btnExportXlsx" class="secondary ok">Експорт XLSX</button>
         <button id="btnLogout" class="secondary">Вийти</button>
       </div>
@@ -307,9 +159,9 @@
     <div id="appError" class="error hidden"></div>
 
     <section class="kpis">
-      <div class="kpi"><div><div class="brand-sub">Бортів у вибірці</div><div id="kpiBoards" class="kpi-val mono">0</div></div></div>
-      <div class="kpi"><div><div class="brand-sub">Втрат у вибірці</div><div id="kpiLosses" class="kpi-val mono">0</div></div></div>
-      <div class="kpi"><div><div class="brand-sub">Типів БпЛА</div><div id="kpiTypes" class="kpi-val mono">0</div></div></div>
+      <div class="kpi"><div class="brand-sub">Бортів у вибірці</div><div id="kpiBoards" class="kpi-val mono">0</div></div>
+      <div class="kpi"><div class="brand-sub">Втрат у вибірці</div><div id="kpiLosses" class="kpi-val mono">0</div></div>
+      <div class="kpi"><div class="brand-sub">Типів БпЛА</div><div id="kpiTypes" class="kpi-val mono">0</div></div>
     </section>
 
     <section id="tab-records" class="card">
@@ -320,34 +172,19 @@
           <button type="button" id="recCancelBtn" class="secondary hidden">Скасувати редагування</button>
         </div>
       </div>
-
       <form id="recordForm" class="board-box">
         <input type="hidden" id="recId">
         <div id="recordGrid" class="board-grid">
-          <div><label for="recSerial">Серійний № *</label><input id="recSerial" required placeholder="1000085973"></div>
-          <div>
-            <label for="recMvo">МВО</label>
-            <input id="recMvo" list="mvoSuggestions" placeholder="Вкажіть МВО">
-            <datalist id="mvoSuggestions"><option value="Служба БПЛА"><option value="Склад РАО"></datalist>
-          </div>
-          <div><label for="recStarlink">KIT Starlink</label><input id="recStarlink" placeholder="KIT4M06639505KBW"></div>
+          <div><label for="recSerial">Серійний № *</label><input id="recSerial" required></div>
+          <div><label for="recMvo">МВО</label><input id="recMvo" list="mvoSuggestions"><datalist id="mvoSuggestions"><option value="Служба БПЛА"><option value="Склад РАО"></datalist></div>
+          <div><label for="recStarlink">KIT Starlink</label><input id="recStarlink"></div>
           <div><label for="recUnit">Підрозділ *</label><select id="recUnit" required></select></div>
           <div><label for="recType">Тип БпЛА *</label><select id="recType" required></select></div>
-          <div id="recPilotWrap" class="hidden"><label for="recPilot">Екіпаж / пілот</label><input id="recPilot" placeholder="Позивний"></div>
-          <div>
-            <label for="recStatus">Стан</label>
-            <select id="recStatus">
-              <option value="Боєготовий">Боєготовий</option>
-              <option value="Справний">Справний</option>
-              <option value="Ремонт">Ремонт</option>
-              <option value="Резерв">Резерв</option>
-              <option value="Втрачений">Втрачений</option>
-            </select>
-          </div>
+          <div id="recPilotWrap" class="hidden"><label for="recPilot">Екіпаж / пілот</label><input id="recPilot"></div>
+          <div><label for="recStatus">Стан</label><select id="recStatus"><option value="Боєготовий">Боєготовий</option><option value="Справний">Справний</option><option value="Ремонт">Ремонт</option><option value="Резерв">Резерв</option><option value="Втрачений">Втрачений</option></select></div>
         </div>
         <button type="submit" id="recSubmitBtn" class="btn-primary-wide">Додати борт на облік</button>
       </form>
-
       <div class="table-wrap"><table><thead id="recordsThead"></thead><tbody id="recordsTbody"></tbody></table></div>
     </section>
 
@@ -356,30 +193,21 @@
         <div class="section-title red">Таблиця втрат</div>
         <span id="lossesScopeBadge" class="badge badge-red"></span>
       </div>
-
       <form id="lossForm" class="board-box">
         <div class="board-grid loss-grid">
-          <div><label for="lossSerial">Серійний № *</label><input id="lossSerial" list="activeBoardsList" required placeholder="1000085973"><datalist id="activeBoardsList"></datalist></div>
-          <div><label for="lossMvo">МВО</label><input id="lossMvo" list="mvoSuggestions" placeholder="Вкажіть МВО"></div>
-          <div><label for="lossStarlink">KIT Starlink</label><input id="lossStarlink" placeholder="KIT4M06639505KBW"></div>
+          <div><label for="lossSerial">Серійний № *</label><input id="lossSerial" list="activeBoardsList" required><datalist id="activeBoardsList"></datalist></div>
+          <div><label for="lossMvo">МВО</label><input id="lossMvo" list="mvoSuggestions"></div>
+          <div><label for="lossStarlink">KIT Starlink</label><input id="lossStarlink"></div>
           <div><label for="lossUnit">Підрозділ *</label><select id="lossUnit" required></select></div>
           <div><label for="lossType">Тип БпЛА *</label><select id="lossType" required></select></div>
           <div><label for="lossDate">Дата втрати *</label><input id="lossDate" type="date" required></div>
-          <div><label for="lossReason">Причина / обставини *</label><input id="lossReason" required placeholder="РЕБ / ППО / технічна"></div>
+          <div><label for="lossReason">Причина / обставини *</label><input id="lossReason" required></div>
         </div>
-        <button type="submit" id="lossSubmitBtn" class="btn-primary-wide danger-solid" style="background:linear-gradient(135deg,#ef4444,#b91c1c); border-color:rgba(254,202,202,.3); box-shadow:0 10px 24px rgba(220,38,38,.28);">
-          Зафіксувати втрату (борт залишається в обліку до підтвердження)
-        </button>
+        <button type="submit" id="lossSubmitBtn" class="btn-primary-wide danger-solid">Зафіксувати втрату (борт залишається в обліку до підтвердження)</button>
       </form>
-
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>№</th><th>Підрозділ</th><th>Тип БпЛА</th><th>Борт №</th><th>МВО</th>
-              <th>KIT Starlink</th><th>Дата</th><th>Причина</th><th>Погодження</th><th>Дія</th>
-            </tr>
-          </thead>
+          <thead><tr><th>№</th><th>Підрозділ</th><th>Тип БпЛА</th><th>Борт №</th><th>МВО</th><th>KIT Starlink</th><th>Дата</th><th>Причина</th><th>Погодження</th><th>Дія</th></tr></thead>
           <tbody id="lossesTbody"></tbody>
         </table>
       </div>
@@ -389,9 +217,9 @@
       <div class="section-head"><div class="section-title">Призначення ролей і активація користувачів</div></div>
       <form id="userRoleForm" class="board-box">
         <div class="grid">
-          <div><label for="usrUid">Firebase Auth UID</label><input id="usrUid" required placeholder="uid користувача"></div>
-          <div><label for="usrCallsign">Позивний / ПІБ</label><input id="usrCallsign" placeholder="Позивний"></div>
-          <div><label for="usrEmail">Email</label><input id="usrEmail" placeholder="user@brigade.ua"></div>
+          <div><label for="usrUid">Firebase Auth UID</label><input id="usrUid" required></div>
+          <div><label for="usrCallsign">Позивний / ПІБ</label><input id="usrCallsign"></div>
+          <div><label for="usrEmail">Email</label><input id="usrEmail"></div>
           <div><label for="usrRole">Роль</label><select id="usrRole"></select></div>
           <div><label for="usrUnit">Підрозділ</label><select id="usrUnit"></select></div>
           <div><label for="usrActive">Статус</label><select id="usrActive"><option value="true">Активний</option><option value="false">Очікує / заблокований</option></select></div>
@@ -402,7 +230,7 @@
     </section>
   </div>
 
-  <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div id="confirmModal" class="modal-overlay hidden">
     <div class="modal-card">
       <div id="confirmTitle" class="modal-title">Видалити запис?</div>
       <div id="confirmDesc" class="modal-desc">Цю дію неможливо скасувати.</div>
@@ -412,7 +240,6 @@
       </div>
     </div>
   </div>
-
   <div id="toastWrap" class="toast-wrap"></div>
 
   <script>
@@ -425,16 +252,10 @@
       appId: "1:1027908432256:web:f7008f9a02ae7cb4565165",
       measurementId: "G-MKL0RPJHMB"
     };
-
     const UNITS = ['ББС', '1 БОП', '2 БОП', '3 БОП', 'АДН', 'РПТР', 'ЗРД', 'БЗ'];
     const STATUS_CYCLE = ['Боєготовий', 'Справний', 'Ремонт', 'Резерв'];
     const UNIT_ROLES = ['unit_admin', 'unit_mod', 'unit_pilot'];
-    const UAV_TYPES = [
-      'ВАМПІР', 'ВИРІЙ 15 PRO', 'Mavic 3T', 'Mavic 3 Pro', 'Autel EVO Max 4T',
-      'FPV 7"', 'FPV 10"', 'FPV Оптоволокно', 'Блискавка', 'SHARK',
-      'Лелека-100', 'Фурія', 'Матеріал / Ретранслятор'
-    ];
-
+    const UAV_TYPES = ['ВАМПІР', 'ВИРІЙ 15 PRO', 'Mavic 3T', 'Mavic 3 Pro', 'Autel EVO Max 4T', 'FPV 7"', 'FPV 10"', 'FPV Оптоволокно', 'Блискавка', 'SHARK', 'Лелека-100', 'Фурія', 'Матеріал / Ретранслятор'];
     const ROLES = {
       hq_cmd:      { label: 'Управління частини',       scope: 'all',  lossesScope: 'all',  canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
       uav_service: { label: 'Служба БПЛА',              scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canCreateRecords: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
@@ -444,7 +265,6 @@
       unit_mod:    { label: 'Модератор підрозділу',   scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
       unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
     };
-
     const APPROVAL_META = {
       pending:      { text: 'Очікує мод./адм.', cls: 'badge-warn' },
       mod_approved: { text: 'Підтверджено мод.', cls: 'badge-info' },
@@ -456,8 +276,7 @@
     const auth = firebase.auth(app);
     const db = firebase.firestore(app);
 
-    let currentUser = null;
-    let unsubRecords = null, unsubLosses = null, unsubUsers = null;
+    let currentUser = null, unsubRecords = null, unsubLosses = null, unsubUsers = null;
     let state = { records: [], losses: [], users: [] };
 
     const $ = (id) => document.getElementById(id);
@@ -467,54 +286,33 @@
     const lossDocId = (unit, serial) => `loss_${normalizeSerial(unit)}_${normalizeSerial(serial)}`;
 
     function toast(msg, type = 'ok') {
-      const el = document.createElement('div');
-      el.className = `toast ${type}`;
-      el.textContent = msg;
-      $('toastWrap').appendChild(el);
-      setTimeout(() => el.remove(), 4200);
+      const el = document.createElement('div'); el.className = `toast ${type}`; el.textContent = msg;
+      $('toastWrap').appendChild(el); setTimeout(() => el.remove(), 4200);
     }
-
-    function canMutate(recordUnit, action = 'edit') {
+    function canMutate(unit, action = 'edit') {
       const cfg = roleCfg();
-      if (action === 'delete') return cfg.canDeleteAll || (cfg.canDeleteOwnUnit && recordUnit === currentUser.unit);
-      return cfg.canEditAll || (cfg.canEditOwnUnit && recordUnit === currentUser.unit);
+      if (action === 'delete') return cfg.canDeleteAll || (cfg.canDeleteOwnUnit && unit === currentUser.unit);
+      return cfg.canEditAll || (cfg.canEditOwnUnit && unit === currentUser.unit);
     }
-
-    function canAdminApproveLoss(lossUnit) {
+    function canApproveLoss(unit) {
       const r = currentUser?.role;
-      return ['uav_service', 'tech_admin', 'hq_mod'].includes(r) ||
-        (['unit_admin', 'unit_mod'].includes(r) && lossUnit === currentUser.unit);
+      return ['uav_service', 'tech_admin', 'hq_mod'].includes(r) || (['unit_admin', 'unit_mod'].includes(r) && unit === currentUser.unit);
     }
-
-    function canRejectLoss(lossUnit) {
-      return canAdminApproveLoss(lossUnit);
+    function canUpdateBoardFromLoss(unit) {
+      return canMutate(unit, 'edit') || (currentUser?.role === 'unit_mod' && unit === currentUser.unit);
     }
-
-    function canUpdateBoardStatusFromLoss(boardUnit) {
-      const r = currentUser?.role;
-      return canMutate(boardUnit, 'edit') || (r === 'unit_mod' && boardUnit === currentUser.unit);
-    }
-
     function showError(msg) {
-      const el = $('appError');
-      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
-      el.textContent = msg; el.classList.remove('hidden');
+      const el = $('appError'); el.textContent = msg || ''; el.classList.toggle('hidden', !msg);
+      if (msg) console.error('[UAV_APP]', msg);
     }
-
-    function sortByCreatedDesc(items) {
-      return items.sort((a, b) => (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0));
-    }
+    const sortByCreatedDesc = (items) => items.sort((a, b) => (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0));
 
     function setAuthMode(mode) {
       const isReg = mode === 'register';
-      $('modeLoginBtn').classList.toggle('active', !isReg);
-      $('modeRegisterBtn').classList.toggle('active', isReg);
-      $('authTitle').textContent = isReg ? 'Реєстрація в системі БпЛА' : 'Вхід до системи БпЛА';
-      $('loginForm').classList.toggle('hidden', isReg);
-      $('registerForm').classList.toggle('hidden', !isReg);
+      $('modeLoginBtn').classList.toggle('active', !isReg); $('modeRegisterBtn').classList.toggle('active', isReg);
+      $('loginForm').classList.toggle('hidden', isReg); $('registerForm').classList.toggle('hidden', !isReg);
       $('authError').classList.add('hidden'); $('authInfo').classList.add('hidden');
     }
-
     function showAuthError(msg) { $('authInfo').classList.add('hidden'); $('authError').textContent = msg; $('authError').classList.remove('hidden'); }
     function showAuthInfo(msg) { $('authError').classList.add('hidden'); $('authInfo').textContent = msg; $('authInfo').classList.remove('hidden'); }
 
@@ -523,30 +321,23 @@
     function populateSelects() {
       const unitOptions = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
       const typeOptions = UAV_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
-      $('regUnit').innerHTML = unitOptions;
-      $('kpiTypes').textContent = UAV_TYPES.length;
+      $('regUnit').innerHTML = unitOptions; $('kpiTypes').textContent = UAV_TYPES.length;
       if (!currentUser) return;
-
       const cfg = roleCfg(), showPilot = canViewPilot(), canCreate = Boolean(cfg.canCreateRecords), isEditing = Boolean($('recId').value);
       $('recordForm').classList.toggle('hidden', !canCreate && !isEditing);
-      $('recPilotWrap').classList.toggle('hidden', !showPilot);
-      $('recordGrid').classList.toggle('has-pilot', showPilot);
+      $('recPilotWrap').classList.toggle('hidden', !showPilot); $('recordGrid').classList.toggle('has-pilot', showPilot);
       if (!showPilot) $('recPilot').value = '';
-
       $('recType').innerHTML = typeOptions; $('lossType').innerHTML = typeOptions;
       $('usrRole').innerHTML = Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
       $('usrUnit').innerHTML = `<option value="УПРАВЛІННЯ">УПРАВЛІННЯ</option>` + unitOptions;
       $('globalUavFilter').innerHTML = `<option value="ALL">Усі типи БпЛА (${UAV_TYPES.length})</option>` + typeOptions;
-
       if (cfg.scope === 'all') {
         $('globalUnitFilter').innerHTML = `<option value="ALL">Усі підрозділи</option>` + unitOptions; $('globalUnitFilter').disabled = false;
-        $('recUnit').innerHTML = unitOptions; $('recUnit').disabled = false;
-        $('lossUnit').innerHTML = unitOptions; $('lossUnit').disabled = false;
+        $('recUnit').innerHTML = unitOptions; $('recUnit').disabled = false; $('lossUnit').innerHTML = unitOptions; $('lossUnit').disabled = false;
       } else {
-        const unit = currentUser.unit || UNITS[0];
-        $('globalUnitFilter').innerHTML = `<option value="${unit}">${unit}</option>`; $('globalUnitFilter').disabled = true;
-        $('recUnit').innerHTML = `<option value="${unit}">${unit}</option>`; $('recUnit').disabled = true;
-        $('lossUnit').innerHTML = `<option value="${unit}">${unit}</option>`; $('lossUnit').disabled = true;
+        const u = currentUser.unit || UNITS[0];
+        $('globalUnitFilter').innerHTML = `<option value="${u}">${u}</option>`; $('globalUnitFilter').disabled = true;
+        $('recUnit').innerHTML = `<option value="${u}">${u}</option>`; $('recUnit').disabled = true; $('lossUnit').innerHTML = `<option value="${u}">${u}</option>`; $('lossUnit').disabled = true;
       }
       if (!$('lossDate').value) $('lossDate').value = new Date().toISOString().slice(0, 10);
     }
@@ -558,7 +349,6 @@
       const cfg = roleCfg();
       const recQ = cfg.scope === 'all' ? db.collection('uav_records') : db.collection('uav_records').where('unit', '==', currentUser.unit);
       const lossQ = cfg.lossesScope === 'all' ? db.collection('losses') : db.collection('losses').where('unit', '==', currentUser.unit);
-
       unsubRecords = recQ.onSnapshot(s => { state.records = sortByCreatedDesc(s.docs.map(d => ({ id: d.id, ...d.data() }))); renderAll(); }, e => showError('Помилка читання бортів: ' + e.message));
       unsubLosses = lossQ.onSnapshot(s => { state.losses = sortByCreatedDesc(s.docs.map(d => ({ id: d.id, ...d.data() }))); renderAll(); }, e => showError('Помилка читання втрат: ' + e.message));
       if (cfg.canManageUsers) {
@@ -567,39 +357,33 @@
     }
 
     const filteredRecords = () => {
-      const uavFilter = $('globalUavFilter')?.value || 'ALL', unitFilter = $('globalUnitFilter')?.value || 'ALL', showLost = Boolean($('showLostBoardsToggle')?.checked);
-      return state.records.filter(r => (uavFilter === 'ALL' || r.uavType === uavFilter) && (unitFilter === 'ALL' || r.unit === unitFilter) && (showLost || r.status !== 'Втрачений'));
+      const uav = $('globalUavFilter')?.value || 'ALL', unit = $('globalUnitFilter')?.value || 'ALL', showLost = Boolean($('showLostBoardsToggle')?.checked);
+      return state.records.filter(r => (uav === 'ALL' || r.uavType === uav) && (unit === 'ALL' || r.unit === unit) && (showLost || r.status !== 'Втрачений'));
     };
-
     const filteredLosses = () => {
-      const cfg = roleCfg(), uavFilter = $('globalUavFilter')?.value || 'ALL', unitFilter = $('globalUnitFilter')?.value || 'ALL';
-      return state.losses.filter(r => {
-        const uOk = cfg.lossesScope === 'unit' ? r.unit === currentUser.unit : (unitFilter === 'ALL' || r.unit === unitFilter);
-        return (uavFilter === 'ALL' || r.uavType === uavFilter) && uOk;
-      });
+      const cfg = roleCfg(), uav = $('globalUavFilter')?.value || 'ALL', unit = $('globalUnitFilter')?.value || 'ALL';
+      return state.losses.filter(r => (cfg.lossesScope === 'unit' ? r.unit === currentUser.unit : (unit === 'ALL' || r.unit === unit)) && (uav === 'ALL' || r.uavType === uav));
     };
 
     function renderApprovalButtons(loss) {
       const st = loss.approvalStatus || 'pending', btns = [];
-      if (canAdminApproveLoss(loss.unit) && st !== 'approved') btns.push(`<button class="ok" onclick="decideLoss('${loss.id}', 'approved')">Підтвердити</button>`);
-      if (canRejectLoss(loss.unit) && st !== 'rejected') btns.push(`<button class="warn" onclick="decideLoss('${loss.id}', 'rejected')">Відхилити</button>`);
+      if (canApproveLoss(loss.unit) && st !== 'approved') btns.push(`<button class="ok" onclick="decideLoss('${loss.id}', 'approved')">Підтвердити</button>`);
+      if (canApproveLoss(loss.unit) && st !== 'rejected') btns.push(`<button class="warn" onclick="decideLoss('${loss.id}', 'rejected')">Відхилити</button>`);
       if (canMutate(loss.unit, 'delete')) btns.push(`<button class="danger" onclick="deleteDoc('losses','${loss.id}')">✕</button>`);
       return btns.join('');
     }
 
     function renderAll() {
-      const recs = filteredRecords(), losses = filteredLosses(), cfg = roleCfg(), uavFilter = $('globalUavFilter')?.value || 'ALL', showPilot = canViewPilot(), showLost = Boolean($('showLostBoardsToggle')?.checked);
-      $('boardsHeading').textContent = `${showLost ? 'Усі борти (включно з втраченими)' : 'Наявні борти'} ${uavFilter !== 'ALL' ? `«${uavFilter}» ` : ''}(${recs.length} шт.)`;
+      const recs = filteredRecords(), losses = filteredLosses(), cfg = roleCfg(), uav = $('globalUavFilter')?.value || 'ALL', showPilot = canViewPilot(), showLost = Boolean($('showLostBoardsToggle')?.checked);
+      $('boardsHeading').textContent = `${showLost ? 'Усі борти (включно з втраченими)' : 'Наявні борти'} ${uav !== 'ALL' ? `«${uav}» ` : ''}(${recs.length} шт.)`;
       $('kpiBoards').textContent = recs.length; $('kpiLosses').textContent = losses.length;
       $('lossesScopeBadge').textContent = cfg.lossesScope === 'all' ? 'Загальна таблиця втрат (усі підрозділи)' : `Втрати лише підрозділу: ${currentUser.unit}`;
-
-      const activeForLoss = state.records.filter(r => r.status !== 'Втрачений');
-      $('activeBoardsList').innerHTML = activeForLoss.map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${r.unit || ''}</option>`).join('');
+      $('activeBoardsList').innerHTML = state.records.filter(r => r.status !== 'Втрачений').map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${r.unit || ''}</option>`).join('');
 
       $('recordsThead').innerHTML = `<tr><th>№</th><th>Борт №</th><th>МВО</th><th>KIT Starlink</th><th>Підрозділ</th><th>Тип</th>${showPilot ? '<th>Екіпаж / пілот</th>' : ''}<th>Стан</th><th>Дія</th></tr>`;
       $('recordsTbody').innerHTML = recs.map((r, i) => {
-        const isLost = r.status === 'Втрачений', okStatus = ['Боєготовий', 'Справний'].includes(r.status), statusCls = isLost ? 'badge-red' : (okStatus ? 'badge-ok' : 'badge-warn');
-        return `<tr><td class="mono">${i + 1}</td><td class="mono"><strong>${r.serial || ''}</strong></td><td>${r.mvo || '—'}</td><td class="mono">${r.starlink || '—'}</td><td><span class="badge">${r.unit || ''}</span></td><td>${r.uavType || ''}</td>${showPilot ? `<td>${r.pilot || '—'}</td>` : ''}<td><span class="badge ${statusCls}">${r.status || 'Боєготовий'}</span></td><td class="row">${canMutate(r.unit, 'edit') ? `<button class="secondary" onclick="cycleStatus('${r.id}')">Стан</button><button class="secondary" onclick="editRecord('${r.id}')">Змінити</button>` : ''}${canMutate(r.unit, 'delete') ? `<button class="danger" onclick="deleteDoc('uav_records','${r.id}')">✕</button>` : ''}</td></tr>`;
+        const isLost = r.status === 'Втрачений', cls = isLost ? 'badge-red' : (['Боєготовий', 'Справний'].includes(r.status) ? 'badge-ok' : 'badge-warn');
+        return `<tr><td class="mono">${i + 1}</td><td class="mono"><strong>${r.serial || ''}</strong></td><td>${r.mvo || '—'}</td><td class="mono">${r.starlink || '—'}</td><td><span class="badge">${r.unit || ''}</span></td><td>${r.uavType || ''}</td>${showPilot ? `<td>${r.pilot || '—'}</td>` : ''}<td><span class="badge ${cls}">${r.status || 'Боєготовий'}</span></td><td class="row">${canMutate(r.unit, 'edit') ? `<button class="secondary" onclick="cycleStatus('${r.id}')">Стан</button><button class="secondary" onclick="editRecord('${r.id}')">Змінити</button>` : ''}${canMutate(r.unit, 'delete') ? `<button class="danger" onclick="deleteDoc('uav_records','${r.id}')">✕</button>` : ''}</td></tr>`;
       }).join('') || `<tr><td colspan="${showPilot ? 9 : 8}" style="color:var(--ink-2);text-align:center;padding:24px;">Бортів немає</td></tr>`;
 
       $('lossesTbody').innerHTML = losses.map((r, i) => {
@@ -609,47 +393,44 @@
     }
 
     function renderUsers() {
-      $('usersTbody').innerHTML = state.users.map(u => `<tr><td class="mono" style="font-size:11.5px;">${u.uid}</td><td>${u.callsign || ''}</td><td>${u.email || ''}</td><td>${ROLES[u.role]?.label || u.role}</td><td><span class="badge">${u.unit || ''}</span></td><td><span class="badge ${u.active ? 'badge-ok' : 'badge-warn'}">${u.active ? 'Активний' : 'Очікує'}</span></td><td class="row"><button class="secondary" onclick="fillUserForm('${u.uid}')">Керувати</button>${!u.active ? `<button class="ok" onclick="approveUser('${u.uid}')">Активувати</button>` : ''}</td></tr>`).join('');
+      $('usersTbody').innerHTML = state.users.map(u => `<tr><td class="mono">${u.uid}</td><td>${u.callsign || ''}</td><td>${u.email || ''}</td><td>${ROLES[u.role]?.label || u.role}</td><td><span class="badge">${u.unit || ''}</span></td><td><span class="badge ${u.active ? 'badge-ok' : 'badge-warn'}">${u.active ? 'Активний' : 'Очікує'}</span></td><td class="row"><button class="secondary" onclick="fillUserForm('${u.uid}')">Керувати</button>${!u.active ? `<button class="ok" onclick="approveUser('${u.uid}')">Активувати</button>` : ''}</td></tr>`).join('');
     }
 
     $('lossSerial').addEventListener('change', () => {
-      const serial = $('lossSerial').value.trim().toLowerCase(); if (!serial) return;
-      const found = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial); if (!found) return;
+      const serial = $('lossSerial').value.trim().toLowerCase();
+      const found = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial);
+      if (!found) return;
       if (roleCfg().scope === 'all') $('lossUnit').value = found.unit;
       $('lossType').value = found.uavType; if (found.mvo) $('lossMvo').value = found.mvo; if (found.starlink) $('lossStarlink').value = found.starlink;
     });
 
-    function showConfirm({ title = 'Видалити запис?', desc = 'Цю дію неможливо скасувати.' } = {}) {
+    function showConfirm({ title, desc }) {
       return new Promise((resolve) => {
-        const overlay = $('confirmModal'), btnOk = $('confirmOkBtn'), btnCancel = $('confirmCancelBtn');
+        const overlay = $('confirmModal'), ok = $('confirmOkBtn'), cancel = $('confirmCancelBtn');
         $('confirmTitle').textContent = title; $('confirmDesc').textContent = desc; overlay.classList.remove('hidden');
-        const close = (result) => { overlay.classList.add('hidden'); btnOk.removeEventListener('click', onOk); btnCancel.removeEventListener('click', onCancel); overlay.removeEventListener('click', onBackdrop); document.removeEventListener('keydown', onKey); resolve(result); };
-        const onOk = () => close(true), onCancel = () => close(false), onBackdrop = (e) => { if (e.target === overlay) close(false); }, onKey = (e) => { if (e.key === 'Escape') close(false); };
-        btnOk.addEventListener('click', onOk); btnCancel.addEventListener('click', onCancel); overlay.addEventListener('click', onBackdrop); document.addEventListener('keydown', onKey);
+        const done = (v) => { overlay.classList.add('hidden'); ok.onclick = cancel.onclick = null; resolve(v); };
+        ok.onclick = () => done(true); cancel.onclick = () => done(false);
       });
     }
 
     window.decideLoss = async (lossId, nextStatus) => {
-      const loss = state.losses.find(x => x.id === lossId); if (!loss) return;
-      if (nextStatus === 'approved' && !canAdminApproveLoss(loss.unit)) return;
-      if (nextStatus === 'rejected' && !canRejectLoss(loss.unit)) return;
-
+      const loss = state.losses.find(x => x.id === lossId);
+      if (!loss || !canApproveLoss(loss.unit)) return;
       const patch = { approvalStatus: nextStatus, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
       if (nextStatus === 'approved') { patch.adminApprovedBy = currentUser.uid; patch.adminApprovedAt = firebase.firestore.FieldValue.serverTimestamp(); }
       else if (nextStatus === 'rejected') { patch.rejectedBy = currentUser.uid; patch.rejectedAt = firebase.firestore.FieldValue.serverTimestamp(); }
-
       try {
         await db.collection('losses').doc(lossId).update(patch);
-        const matchedBoard = state.records.find(r => r.unit === loss.unit && (r.serial || '').trim().toLowerCase() === (loss.serial || '').trim().toLowerCase());
-        if (matchedBoard && canUpdateBoardStatusFromLoss(matchedBoard.unit)) {
-          if (nextStatus === 'approved' && matchedBoard.status !== 'Втрачений') {
-            await db.collection('uav_records').doc(matchedBoard.id).update({ previousStatus: matchedBoard.status || 'Боєготовий', status: 'Втрачений', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-          } else if (nextStatus === 'rejected' && matchedBoard.status === 'Втрачений') {
-            await db.collection('uav_records').doc(matchedBoard.id).update({ status: matchedBoard.previousStatus || 'Боєготовий', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        const board = state.records.find(r => r.unit === loss.unit && (r.serial || '').trim().toLowerCase() === (loss.serial || '').trim().toLowerCase());
+        if (board && canUpdateBoardFromLoss(board.unit)) {
+          if (nextStatus === 'approved' && board.status !== 'Втрачений') {
+            await db.collection('uav_records').doc(board.id).update({ previousStatus: board.status || 'Боєготовий', status: 'Втрачений', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          } else if (nextStatus === 'rejected' && board.status === 'Втрачений') {
+            await db.collection('uav_records').doc(board.id).update({ status: board.previousStatus || 'Боєготовий', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
           }
         }
         toast(`Статус втрати ${loss.serial}: ${APPROVAL_META[nextStatus]?.text || nextStatus}`, 'ok');
-      } catch (err) { showError('Помилка погодження втрати: ' + err.message); toast('Помилка погодження втрати', 'err'); }
+      } catch (err) { showError(`Помилка погодження втрати (${err.code || 'err'}): ${err.message}`); toast('Помилка погодження втрати', 'err'); }
     };
 
     window.cycleStatus = async (id) => {
@@ -668,7 +449,7 @@
 
     window.deleteDoc = async (col, id) => {
       const item = (col === 'losses' ? state.losses : state.records).find(x => x.id === id);
-      const ok = await showConfirm({ title: col === 'losses' ? 'Видалити запис про втрату?' : 'Видалити борт з обліку?', desc: `Ви дійсно хочете видалити ${item?.serial ? `${item.uavType || 'БпЛА'} № ${item.serial}` : 'цей запис'}?` });
+      const ok = await showConfirm({ title: col === 'losses' ? 'Видалити запис про втрату?' : 'Видалити борт з обліку?', desc: `Видалити ${item?.serial || 'цей запис'}?` });
       if (!ok) return;
       try { await db.collection(col).doc(id).delete(); toast('Запис видалено.', 'ok'); }
       catch (err) { showError('Не вдалося видалити: ' + err.message); }
@@ -680,14 +461,14 @@
     $('recordForm').addEventListener('submit', async (e) => {
       e.preventDefault(); showError('');
       const cfg = roleCfg(), id = $('recId').value;
-      if (!cfg.canCreateRecords && !id) return showError('Роль «Пілот підрозділу» не має права додавати борти на облік.');
+      if (!cfg.canCreateRecords && !id) return showError('Недостатньо прав для додавання борту.');
       const existing = id ? state.records.find(x => x.id === id) : null;
       const payload = { unit: cfg.scope === 'all' ? $('recUnit').value : currentUser.unit, uavType: $('recType').value, serial: $('recSerial').value.trim(), mvo: $('recMvo').value.trim(), starlink: $('recStarlink').value.trim(), pilot: canViewPilot() ? $('recPilot').value.trim() : (existing?.pilot || ''), status: $('recStatus').value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
       try {
         if (id) { await db.collection('uav_records').doc(id).update(payload); toast(`Борт ${payload.serial} оновлено.`, 'ok'); }
         else { payload.createdAt = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('uav_records').add(payload); toast(`Борт ${payload.serial} додано на облік.`, 'ok'); }
         $('recordForm').reset(); $('recId').value = ''; $('recSubmitBtn').textContent = 'Додати борт на облік'; $('recCancelBtn').classList.add('hidden'); populateSelects();
-      } catch (err) { showError('Помилка збереження борту: ' + err.message); toast('Помилка збереження борту', 'err'); }
+      } catch (err) { showError(`Помилка збереження борту (${err.code || 'err'}): ${err.message}`); toast('Помилка збереження борту', 'err'); }
     });
 
     $('recCancelBtn').addEventListener('click', () => { $('recordForm').reset(); $('recId').value = ''; $('recSubmitBtn').textContent = 'Додати борт на облік'; $('recCancelBtn').classList.add('hidden'); populateSelects(); });
@@ -699,58 +480,47 @@
       const serial = $('lossSerial').value.trim(), serialNorm = normalizeSerial(serial);
       const uavType = $('lossType').value, mvo = $('lossMvo').value.trim(), starlink = $('lossStarlink').value.trim(), date = $('lossDate').value, reason = $('lossReason').value.trim();
       if (!serial || !serialNorm) return showError('Вкажіть коректний серійний №.');
-
       if (state.losses.find(l => l.unit === unit && (l.serialNorm === serialNorm || normalizeSerial(l.serial) === serialNorm))) {
         return showError(`Втрату для борту № ${serial} у підрозділі ${unit} вже зафіксовано.`);
       }
 
       btn.disabled = true; btn.textContent = 'Фіксуємо втрату...';
       try {
-        const matchedBoard = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && r.unit === unit);
-        const docId = lossDocId(unit, serial);
-        const ref = db.collection('losses').doc(docId);
-        const existingSnap = await ref.get();
-        if (existingSnap.exists) { const dupErr = new Error('Duplicate loss'); dupErr.code = 'already-exists'; throw dupErr; }
+        const board = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && r.unit === unit);
+        const ref = db.collection('losses').doc(lossDocId(unit, serial));
+        const snap = await ref.get();
+        if (snap.exists) { const dup = new Error('Duplicate loss'); dup.code = 'already-exists'; throw dup; }
 
         const initialStatus = currentUser.role === 'unit_pilot' ? 'pending' : 'approved';
         const lossPayload = {
           unit, uavType, serial, serialNorm,
-          mvo: mvo || (matchedBoard?.mvo || ''),
-          starlink: starlink || (matchedBoard?.starlink || ''),
-          date, reason, approvalStatus: initialStatus,
-          createdBy: currentUser.uid,
+          mvo: mvo || (board?.mvo || ''), starlink: starlink || (board?.starlink || ''),
+          date, reason, approvalStatus: initialStatus, createdBy: currentUser.uid,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         if (initialStatus === 'approved') {
           lossPayload.adminApprovedBy = currentUser.uid;
           lossPayload.adminApprovedAt = firebase.firestore.FieldValue.serverTimestamp();
         }
-
         await ref.set(lossPayload);
 
-        if (initialStatus === 'approved' && matchedBoard && canUpdateBoardStatusFromLoss(matchedBoard.unit) && matchedBoard.status !== 'Втрачений') {
-          await db.collection('uav_records').doc(matchedBoard.id).update({
-            previousStatus: matchedBoard.status || 'Боєготовий',
-            status: 'Втрачений',
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
+        if (initialStatus === 'approved' && board && canUpdateBoardFromLoss(board.unit) && board.status !== 'Втрачений') {
+          await db.collection('uav_records').doc(board.id).update({ previousStatus: board.status || 'Боєготовий', status: 'Втрачений', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
         }
-
         toast(`Втрату ${serial} зафіксовано (${APPROVAL_META[initialStatus]?.text}).`, 'ok');
         $('lossForm').reset(); $('lossDate').value = new Date().toISOString().slice(0, 10); populateSelects();
       } catch (err) {
         const isDup = err?.code === 'already-exists';
-        const msg = isDup ? `Втрату для борту № ${serial} у підрозділі ${unit} вже зафіксовано.` : 'Не вдалося зафіксувати втрату: ' + (err.code ? `${err.code}: ${err.message}` : err.message);
-        showError(msg); toast(isDup ? 'Дублікат втрати заблоковано' : 'Помилка фіксації втрати', 'err');
+        showError(isDup ? `Втрату для борту № ${serial} у підрозділі ${unit} вже зафіксовано.` : `Не вдалося зафіксувати втрату (${err.code || 'err'}): ${err.message}`);
+        toast(isDup ? 'Дублікат втрати заблоковано' : 'Помилка фіксації втрати', 'err');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Зафіксувати втрату (борт залишається в обліку до підтвердження)';
+        btn.disabled = false; btn.textContent = 'Зафіксувати втрату (борт залишається в обліку до підтвердження)';
       }
     });
 
     $('userRoleForm').addEventListener('submit', async (e) => {
       e.preventDefault(); if (!roleCfg().canManageUsers) return;
-      try { await db.collection('users').doc($('usrUid').value.trim()).set({ callsign: $('usrCallsign').value.trim(), email: $('usrEmail').value.trim(), role: $('usrRole').value, unit: $('usrUnit').value, active: $('usrActive').value === 'true' }, { merge: true }); $('userRoleForm').reset(); toast('Профіль користувача збережено.', 'ok'); }
+      try { await db.collection('users').doc($('usrUid').value.trim()).set({ callsign: $('usrCallsign').value.trim(), email: $('usrEmail').value.trim(), role: $('usrRole').value, unit: $('usrUnit').value, active: $('usrActive').value === 'true' }, { merge: true }); $('userRoleForm').reset(); toast('Профіль збережено.', 'ok'); }
       catch (err) { showError('Помилка збереження профілю: ' + err.message); }
     });
 
@@ -759,7 +529,6 @@
       document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
       ['records', 'losses', 'users'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
     }));
-
     $('globalUavFilter').addEventListener('change', renderAll);
     $('globalUnitFilter').addEventListener('change', renderAll);
     $('showLostBoardsToggle').addEventListener('change', renderAll);
@@ -769,11 +538,18 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filteredLosses()), 'Втрати');
       XLSX.writeFile(wb, `brigade-uav-${new Date().toISOString().slice(0, 10)}.xlsx`);
     });
-
     $('modeLoginBtn').addEventListener('click', () => setAuthMode('login'));
     $('modeRegisterBtn').addEventListener('click', () => setAuthMode('register'));
-    $('loginForm').addEventListener('submit', async (e) => { e.preventDefault(); const btn = $('btnLogin'); btn.disabled = true; btn.textContent = 'Входимо...'; try { await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value); } catch (err) { showAuthError(err.message); } finally { btn.disabled = false; btn.textContent = 'Увійти'; } });
-    $('registerForm').addEventListener('submit', async (e) => { e.preventDefault(); if ($('regPass').value !== $('regPass2').value) return showAuthError('Паролі не збігаються.'); const btn = $('btnRegister'); btn.disabled = true; btn.textContent = 'Реєструємо...'; try { const cred = await auth.createUserWithEmailAndPassword($('regEmail').value.trim(), $('regPass').value); await db.collection('users').doc(cred.user.uid).set({ callsign: $('regCallsign').value.trim(), email: $('regEmail').value.trim(), unit: $('regUnit').value, role: 'unit_pilot', active: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); await auth.signOut(); $('registerForm').reset(); setAuthMode('login'); showAuthInfo('Заявку подано. Очікуйте активації адміністратором.'); } catch (err) { showAuthError(err.message); } finally { btn.disabled = false; btn.textContent = 'Зареєструватися'; } });
+    $('loginForm').addEventListener('submit', async (e) => { e.preventDefault(); try { await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value); } catch (err) { showAuthError(err.message); } });
+    $('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if ($('regPass').value !== $('regPass2').value) return showAuthError('Паролі не збігаються.');
+      try {
+        const cred = await auth.createUserWithEmailAndPassword($('regEmail').value.trim(), $('regPass').value);
+        await db.collection('users').doc(cred.user.uid).set({ callsign: $('regCallsign').value.trim(), email: $('regEmail').value.trim(), unit: $('regUnit').value, role: 'unit_pilot', active: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await auth.signOut(); $('registerForm').reset(); setAuthMode('login'); showAuthInfo('Заявку подано. Очікуйте активації адміністратором.');
+      } catch (err) { showAuthError(err.message); }
+    });
     $('btnLogout').addEventListener('click', () => auth.signOut());
     populateAuthSelects();
 
@@ -788,7 +564,7 @@
         $('userBadgeText').textContent = `${currentUser.callsign || currentUser.email} • ${cfg.label}`;
         $('userSubMeta').textContent = `${currentUser.email || ''} • Підрозділ: ${currentUser.unit || 'УПРАВЛІННЯ'}`;
         $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
-        $('scopeNotice').textContent = cfg.scope === 'all' ? 'Режим бригади: доступ до всіх підрозділів (екіпаж/пілот приховано).' : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА та втрати — лише свій підрозділ.`;
+        $('scopeNotice').textContent = cfg.scope === 'all' ? 'Режим бригади: доступ до всіх підрозділів.' : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА та втрати — лише свій підрозділ.`;
         populateSelects(); startSubscriptions();
       } catch (err) { await auth.signOut(); showAuthError('Помилка перевірки профілю: ' + err.message); }
     });

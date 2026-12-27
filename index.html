@@ -96,7 +96,7 @@
     .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
     .brand-sub { font-size: 12px; color: var(--ink-2); }
 
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .pill-user {
       display: inline-flex; align-items: center; gap: 8px;
@@ -143,7 +143,6 @@
 
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
 
-    /* Компактна сітка форми додавання борту — один рядок на десктопі */
     .board-grid {
       display: grid;
       grid-template-columns: 1.15fr 1.1fr 1.55fr 0.9fr 1.35fr 1.05fr;
@@ -191,10 +190,10 @@
     input[disabled], select[disabled] { opacity: 0.65; cursor: not-allowed; }
 
     button {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 8px 13px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
-      background: var(--accent); color: #fff; font-weight: 600; font-size: 13px;
-      cursor: pointer; min-height: 36px; transition: all 0.14s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 11px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 12.5px;
+      cursor: pointer; min-height: 34px; transition: all 0.14s ease;
     }
     button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
     button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
@@ -202,6 +201,7 @@
     button.danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
     button.danger-solid { background: linear-gradient(135deg, #ef4444, #b91c1c); border-color: rgba(254, 202, 202, 0.25); color: #fff; }
     button.ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    button.warn { background: var(--warn-soft); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
     button.btn-primary-wide {
       width: 100%; height: 42px; font-size: 13.5px;
       background: linear-gradient(135deg, #3b82f6, #2563eb);
@@ -258,6 +258,7 @@
     }
     .badge-ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     .badge-warn { background: var(--warn-soft); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .badge-info { background: var(--accent-soft); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
     .badge-red { background: var(--danger-soft); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
 
     .auth-box { max-width: 470px; margin: 44px auto; padding: 26px; }
@@ -551,7 +552,7 @@
         </div>
         <button type="submit" id="lossSubmitBtn" class="btn-primary-wide danger-solid" style="background:linear-gradient(135deg,#ef4444,#b91c1c); border-color:rgba(254,202,202,.3); box-shadow:0 10px 24px rgba(220,38,38,.28);">
           <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          Зафіксувати втрату та списати борт
+          Зафіксувати втрату (борт залишається в обліку)
         </button>
       </form>
 
@@ -567,6 +568,7 @@
               <th>KIT Starlink</th>
               <th>Дата</th>
               <th>Причина</th>
+              <th>Погодження</th>
               <th>Дія</th>
             </tr>
           </thead>
@@ -688,6 +690,13 @@
       unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
     };
 
+    const APPROVAL_META = {
+      pending:      { text: 'Очікує мод./адм.', cls: 'badge-warn' },
+      mod_approved: { text: 'Підтверджено мод.', cls: 'badge-info' },
+      approved:     { text: 'Підтверджено',     cls: 'badge-ok' },
+      rejected:     { text: 'Відхилено',        cls: 'badge-red' }
+    };
+
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     const auth = firebase.auth(app);
     const db = firebase.firestore(app);
@@ -699,6 +708,9 @@
     const $ = (id) => document.getElementById(id);
     const roleCfg = () => ROLES[currentUser?.role] || ROLES.unit_pilot;
     const canViewPilot = () => UNIT_ROLES.includes(currentUser?.role);
+
+    const normalizeSerial = (s) => (s || '').trim().toLowerCase().replace(/[^a-zа-яіїєґ0-9_-]+/gi, '_');
+    const lossDocId = (unit, serial) => `loss_${normalizeSerial(unit)}_${normalizeSerial(serial)}`;
 
     function toast(msg, type = 'ok') {
       const el = document.createElement('div');
@@ -712,6 +724,20 @@
       const cfg = roleCfg();
       if (action === 'delete') return cfg.canDeleteAll || (cfg.canDeleteOwnUnit && recordUnit === currentUser.unit);
       return cfg.canEditAll || (cfg.canEditOwnUnit && recordUnit === currentUser.unit);
+    }
+
+    function canModApproveLoss(lossUnit) {
+      const r = currentUser?.role;
+      return r === 'unit_mod' && lossUnit === currentUser.unit;
+    }
+
+    function canAdminApproveLoss(lossUnit) {
+      const r = currentUser?.role;
+      return ['uav_service', 'tech_admin', 'hq_mod'].includes(r) || (r === 'unit_admin' && lossUnit === currentUser.unit);
+    }
+
+    function canRejectLoss(lossUnit) {
+      return canModApproveLoss(lossUnit) || canAdminApproveLoss(lossUnit);
     }
 
     function showError(msg) {
@@ -820,6 +846,24 @@
       });
     };
 
+    function renderApprovalButtons(loss) {
+      const st = loss.approvalStatus || 'pending';
+      const btns = [];
+      if (canModApproveLoss(loss.unit) && st === 'pending') {
+        btns.push(`<button class="ok" onclick="decideLoss('${loss.id}', 'mod_approved')">Підтвердити (мод)</button>`);
+      }
+      if (canAdminApproveLoss(loss.unit) && st !== 'approved') {
+        btns.push(`<button class="ok" onclick="decideLoss('${loss.id}', 'approved')">Підтвердити</button>`);
+      }
+      if (canRejectLoss(loss.unit) && st !== 'rejected') {
+        btns.push(`<button class="warn" onclick="decideLoss('${loss.id}', 'rejected')">Відхилити</button>`);
+      }
+      if (canMutate(loss.unit, 'delete')) {
+        btns.push(`<button class="danger" onclick="deleteDoc('losses','${loss.id}')">✕</button>`);
+      }
+      return btns.join('');
+    }
+
     function renderAll() {
       const recs = filteredRecords(), losses = filteredLosses(), cfg = roleCfg();
       const uavFilter = $('globalUavFilter')?.value || 'ALL';
@@ -864,18 +908,22 @@
           </tr>`;
       }).join('') || `<tr><td colspan="${showPilot ? 9 : 8}" style="color:var(--ink-2);text-align:center;padding:24px;">Бортів немає</td></tr>`;
 
-      $('lossesTbody').innerHTML = losses.map((r, i) => `
-        <tr>
-          <td class="mono">${i + 1}</td>
-          <td><span class="badge">${r.unit || ''}</span></td>
-          <td>${r.uavType || ''}</td>
-          <td class="mono"><strong>${r.serial || ''}</strong></td>
-          <td>${r.mvo || '—'}</td>
-          <td class="mono">${r.starlink || '—'}</td>
-          <td class="mono">${r.date || ''}</td>
-          <td>${r.reason || ''}</td>
-          <td>${canMutate(r.unit, 'delete') ? `<button class="danger" onclick="deleteDoc('losses','${r.id}')">✕</button>` : ''}</td>
-        </tr>`).join('') || '<tr><td colspan="9" style="color:var(--ink-2);text-align:center;padding:24px;">Записів втрат немає</td></tr>';
+      $('lossesTbody').innerHTML = losses.map((r, i) => {
+        const meta = APPROVAL_META[r.approvalStatus] || APPROVAL_META.pending;
+        return `
+          <tr>
+            <td class="mono">${i + 1}</td>
+            <td><span class="badge">${r.unit || ''}</span></td>
+            <td>${r.uavType || ''}</td>
+            <td class="mono"><strong>${r.serial || ''}</strong></td>
+            <td>${r.mvo || '—'}</td>
+            <td class="mono">${r.starlink || '—'}</td>
+            <td class="mono">${r.date || ''}</td>
+            <td>${r.reason || ''}</td>
+            <td><span class="badge ${meta.cls}">${meta.text}</span></td>
+            <td class="row">${renderApprovalButtons(r)}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="10" style="color:var(--ink-2);text-align:center;padding:24px;">Записів втрат немає</td></tr>';
     }
 
     function renderUsers() {
@@ -923,6 +971,37 @@
         overlay.addEventListener('click', onBackdrop); document.addEventListener('keydown', onKey);
       });
     }
+
+    window.decideLoss = async (lossId, nextStatus) => {
+      const loss = state.losses.find(x => x.id === lossId);
+      if (!loss) return;
+      if (nextStatus === 'mod_approved' && !canModApproveLoss(loss.unit)) return;
+      if (nextStatus === 'approved' && !canAdminApproveLoss(loss.unit)) return;
+      if (nextStatus === 'rejected' && !canRejectLoss(loss.unit)) return;
+
+      const patch = {
+        approvalStatus: nextStatus,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (nextStatus === 'mod_approved') {
+        patch.modApprovedBy = currentUser.uid;
+        patch.modApprovedAt = firebase.firestore.FieldValue.serverTimestamp();
+      } else if (nextStatus === 'approved') {
+        patch.adminApprovedBy = currentUser.uid;
+        patch.adminApprovedAt = firebase.firestore.FieldValue.serverTimestamp();
+      } else if (nextStatus === 'rejected') {
+        patch.rejectedBy = currentUser.uid;
+        patch.rejectedAt = firebase.firestore.FieldValue.serverTimestamp();
+      }
+
+      try {
+        await db.collection('losses').doc(lossId).update(patch);
+        toast(`Статус втрати ${loss.serial}: ${APPROVAL_META[nextStatus]?.text || nextStatus}`, 'ok');
+      } catch (err) {
+        showError('Помилка погодження втрати: ' + err.message);
+        toast('Помилка погодження втрати', 'err');
+      }
+    };
 
     window.cycleStatus = async (id) => {
       const r = state.records.find(x => x.id === id);
@@ -994,17 +1073,55 @@
       e.preventDefault(); showError('');
       const btn = $('lossSubmitBtn'), cfg = roleCfg();
       const unit = cfg.scope === 'all' ? $('lossUnit').value : currentUser.unit;
-      const serial = $('lossSerial').value.trim(), uavType = $('lossType').value, mvo = $('lossMvo').value.trim(), starlink = $('lossStarlink').value.trim(), date = $('lossDate').value, reason = $('lossReason').value.trim();
-      if (!serial) return showError('Вкажіть серійний №.');
+      const serial = $('lossSerial').value.trim();
+      const serialNorm = normalizeSerial(serial);
+      const uavType = $('lossType').value;
+      const mvo = $('lossMvo').value.trim();
+      const starlink = $('lossStarlink').value.trim();
+      const date = $('lossDate').value;
+      const reason = $('lossReason').value.trim();
+      if (!serial || !serialNorm) return showError('Вкажіть коректний серійний №.');
+
+      const duplicateLocal = state.losses.find(
+        l => l.unit === unit && (l.serialNorm === serialNorm || normalizeSerial(l.serial) === serialNorm)
+      );
+      if (duplicateLocal) {
+        return showError(`Втрату для борту № ${serial} у підрозділі ${unit} вже зафіксовано.`);
+      }
+
       btn.disabled = true; btn.textContent = 'Фіксуємо втрату...';
       try {
         const matchedBoard = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && r.unit === unit);
-        await db.collection('losses').add({ unit, uavType, serial, mvo: mvo || (matchedBoard?.mvo || ''), starlink: starlink || (matchedBoard?.starlink || ''), date, reason, createdBy: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        if (matchedBoard && canMutate(matchedBoard.unit, 'delete')) { await db.collection('uav_records').doc(matchedBoard.id).delete(); toast(`Втрату ${serial} зафіксовано, борт списано з наявних.`, 'ok'); }
-        else toast(`Втрату ${serial} зафіксовано.`, 'ok');
+        const docId = lossDocId(unit, serial);
+        const initialStatus = currentUser.role === 'unit_pilot' ? 'pending' : (currentUser.role === 'unit_mod' ? 'mod_approved' : 'approved');
+
+        await db.collection('losses').doc(docId).create({
+          unit,
+          uavType,
+          serial,
+          serialNorm,
+          mvo: mvo || (matchedBoard?.mvo || ''),
+          starlink: starlink || (matchedBoard?.starlink || ''),
+          date,
+          reason,
+          approvalStatus: initialStatus,
+          createdBy: currentUser.uid,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        toast(`Втрату ${serial} зафіксовано (${APPROVAL_META[initialStatus]?.text}). Борт залишено в обліку.`, 'ok');
         $('lossForm').reset(); $('lossDate').value = new Date().toISOString().slice(0, 10); populateSelects();
-      } catch (err) { showError('Не вдалося зафіксувати втрату: ' + (err.code ? `${err.code}: ${err.message}` : err.message)); toast('Помилка фіксації втрати', 'err'); }
-      finally { btn.disabled = false; btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Зафіксувати втрату та списати борт`; }
+      } catch (err) {
+        const isDup = err?.code === 'already-exists';
+        const msg = isDup
+          ? `Втрату для борту № ${serial} у підрозділі ${unit} вже зафіксовано двічі неможливо.`
+          : 'Не вдалося зафіксувати втрату: ' + (err.code ? `${err.code}: ${err.message}` : err.message);
+        showError(msg);
+        toast(isDup ? 'Дублікат втрати заблоковано' : 'Помилка фіксації втрати', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Зафіксувати втрату (борт залишається в обліку)`;
+      }
     });
 
     $('userRoleForm').addEventListener('submit', async (e) => {

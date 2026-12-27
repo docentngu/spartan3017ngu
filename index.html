@@ -154,6 +154,9 @@
     .board-grid.has-pilot {
       grid-template-columns: 1.05fr 1fr 1.35fr 0.85fr 1.25fr 1fr 1fr;
     }
+    .board-grid.loss-grid {
+      grid-template-columns: 1.05fr 1fr 1.35fr 0.85fr 1.25fr 0.95fr 1.2fr;
+    }
     .board-grid > div {
       min-width: 0;
       grid-column: auto;
@@ -161,13 +164,15 @@
 
     @media (max-width: 1120px) {
       .board-grid,
-      .board-grid.has-pilot {
+      .board-grid.has-pilot,
+      .board-grid.loss-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
     @media (max-width: 680px) {
       .board-grid,
-      .board-grid.has-pilot {
+      .board-grid.has-pilot,
+      .board-grid.loss-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -513,7 +518,7 @@
       </div>
 
       <form id="lossForm" class="board-box">
-        <div class="board-grid">
+        <div class="board-grid loss-grid">
           <div>
             <label for="lossSerial">Серійний № *</label>
             <input id="lossSerial" list="activeBoardsList" required placeholder="1000085973">
@@ -522,6 +527,10 @@
           <div>
             <label for="lossMvo">МВО</label>
             <input id="lossMvo" list="mvoSuggestions" placeholder="Вкажіть МВО">
+          </div>
+          <div>
+            <label for="lossStarlink">KIT Starlink</label>
+            <input id="lossStarlink" placeholder="KIT4M06639505KBW">
           </div>
           <div>
             <label for="lossUnit">Підрозділ *</label>
@@ -555,6 +564,7 @@
               <th>Тип БпЛА</th>
               <th>Борт №</th>
               <th>МВО</th>
+              <th>KIT Starlink</th>
               <th>Дата</th>
               <th>Причина</th>
               <th>Дія</th>
@@ -820,7 +830,7 @@
       $('kpiLosses').textContent = losses.length;
       $('lossesScopeBadge').textContent = cfg.lossesScope === 'all' ? 'Загальна таблиця втрат (усі підрозділи)' : `Втрати лише підрозділу: ${currentUser.unit}`;
 
-      $('activeBoardsList').innerHTML = state.records.map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${r.unit || ''}${r.mvo ? ' • ' + r.mvo : ''}</option>`).join('');
+      $('activeBoardsList').innerHTML = state.records.map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${r.unit || ''}${r.mvo ? ' • ' + r.mvo : ''}${r.starlink ? ' • ' + r.starlink : ''}</option>`).join('');
 
       $('recordsThead').innerHTML = `
         <tr>
@@ -861,10 +871,11 @@
           <td>${r.uavType || ''}</td>
           <td class="mono"><strong>${r.serial || ''}</strong></td>
           <td>${r.mvo || '—'}</td>
+          <td class="mono">${r.starlink || '—'}</td>
           <td class="mono">${r.date || ''}</td>
           <td>${r.reason || ''}</td>
           <td>${canMutate(r.unit, 'delete') ? `<button class="danger" onclick="deleteDoc('losses','${r.id}')">✕</button>` : ''}</td>
-        </tr>`).join('') || '<tr><td colspan="8" style="color:var(--ink-2);text-align:center;padding:24px;">Записів втрат немає</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="9" style="color:var(--ink-2);text-align:center;padding:24px;">Записів втрат немає</td></tr>';
     }
 
     function renderUsers() {
@@ -891,6 +902,7 @@
       if (roleCfg().scope === 'all') $('lossUnit').value = found.unit;
       $('lossType').value = found.uavType;
       if (found.mvo) $('lossMvo').value = found.mvo;
+      if (found.starlink) $('lossStarlink').value = found.starlink;
     });
 
     function showConfirm({ title = 'Видалити запис?', desc = 'Цю дію неможливо скасувати.' } = {}) {
@@ -982,12 +994,12 @@
       e.preventDefault(); showError('');
       const btn = $('lossSubmitBtn'), cfg = roleCfg();
       const unit = cfg.scope === 'all' ? $('lossUnit').value : currentUser.unit;
-      const serial = $('lossSerial').value.trim(), uavType = $('lossType').value, mvo = $('lossMvo').value.trim(), date = $('lossDate').value, reason = $('lossReason').value.trim();
+      const serial = $('lossSerial').value.trim(), uavType = $('lossType').value, mvo = $('lossMvo').value.trim(), starlink = $('lossStarlink').value.trim(), date = $('lossDate').value, reason = $('lossReason').value.trim();
       if (!serial) return showError('Вкажіть серійний №.');
       btn.disabled = true; btn.textContent = 'Фіксуємо втрату...';
       try {
         const matchedBoard = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && r.unit === unit);
-        await db.collection('losses').add({ unit, uavType, serial, mvo: mvo || (matchedBoard?.mvo || ''), date, reason, createdBy: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await db.collection('losses').add({ unit, uavType, serial, mvo: mvo || (matchedBoard?.mvo || ''), starlink: starlink || (matchedBoard?.starlink || ''), date, reason, createdBy: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         if (matchedBoard && canMutate(matchedBoard.unit, 'delete')) { await db.collection('uav_records').doc(matchedBoard.id).delete(); toast(`Втрату ${serial} зафіксовано, борт списано з наявних.`, 'ok'); }
         else toast(`Втрату ${serial} зафіксовано.`, 'ok');
         $('lossForm').reset(); $('lossDate').value = new Date().toISOString().slice(0, 10); populateSelects();

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Єдина система обліку БпЛА бригади | spartan3017ngu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #06090e;
+      --bg-surface: #0c111a;
+      --bg-surface-2: #111825;
+      --bg-input: #080c14;
+      --line: rgba(148, 163, 184, 0.14);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --ink: #f1f5f9;
+      --ink-2: #94a3b8;
+      --ink-3: #64748b;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --r-xl: 16px;
+      --r-lg: 12px;
+      --r-md: 9px;
+      --r-sm: 7px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      padding: 18px;
+      min-height: 100dvh;
+      font-size: 14px;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .card, .topbar, .nav-tabs {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-title { font-size: 16px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--ink-2); }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .nav-tabs { display: flex; gap: 8px; padding: 8px; position: sticky; top: 8px; z-index: 20; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+      background: var(--bg-surface-2); color: var(--ink); cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); border-color: transparent; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: var(--r-sm);
+      border: 1px solid var(--line); background: var(--bg-input); color: var(--ink);
+    }
+    input[disabled], select[disabled] { opacity: 0.65; cursor: not-allowed; }
+    button {
+      padding: 10px 14px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+      background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+    }
+    button.secondary { background: var(--bg-surface-2); color: var(--ink); }
+    button.danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239,68,68,.35); }
+    button.ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16,185,129,.35); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: var(--bg-surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { color: var(--ink-2); font-size: 11.5px; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: var(--bg-surface-2); border: 1px solid var(--line);
+    }
+    .auth-box { max-width: 440px; margin: 48px auto; }
+    .notice { padding: 10px 12px; border-radius: var(--r-sm); background: var(--warn-soft); color: #fbbf24; font-size: 12.5px; margin-bottom: 12px; }
+    .error { padding: 10px 12px; border-radius: var(--r-sm); background: var(--danger-soft); color: #fca5a5; font-size: 12.5px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <!-- ЕКРАН ВХОДУ -->
+  <div id="authScreen" class="card auth-box">
+    <h2 style="margin-bottom:6px;">Вхід до системи БпЛА</h2>
+    <p class="brand-sub" style="margin-bottom:14px;">Бригадний облік • Firestore: spartan3017ngu</p>
+    <div id="authError" class="error hidden"></div>
+    <label for="loginEmail">Email</label>
+    <input id="loginEmail" type="email" autocomplete="username" placeholder="pilot@brigade.ua">
+    <label for="loginPass" style="margin-top:10px;">Пароль</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button id="btnLogin" style="width:100%; margin-top:14px;">Увійти</button>
+  </div>
+
+  <!-- ОСНОВНИЙ ДОДАТОК -->
+  <div id="mainApp" class="hidden">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">Єдина система обліку БпЛА бригади</div>
+        <div id="userMeta" class="brand-sub"></div>
+      </div>
+      <div class="row">
+        <select id="globalUavFilter" style="width:auto; min-width:190px;"></select>
+        <select id="globalUnitFilter" style="width:auto; min-width:160px;"></select>
+        <button id="btnExportXlsx" class="secondary ok">Експорт XLSX</button>
+        <button id="btnLogout" class="secondary">Вийти</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="records">Облік БпЛА</button>
+      <button class="tab-btn" data-tab="losses">Таблиця втрат</button>
+      <button class="tab-btn hidden" data-tab="users" id="tabUsersBtn">Користувачі та ролі</button>
+    </nav>
+
+    <div id="scopeNotice" class="notice"></div>
+    <div id="appError" class="error hidden"></div>
+
+    <!-- KPI -->
+    <section class="kpis">
+      <div class="kpi"><div class="brand-sub">Бортів у вибірці</div><div id="kpiBoards" class="kpi-val mono">0</div></div>
+      <div class="kpi"><div class="brand-sub">Загальний наліт / вильоти</div><div id="kpiSorties" class="kpi-val mono">0</div></div>
+      <div class="kpi"><div class="brand-sub">Втрат у вибірці</div><div id="kpiLosses" class="kpi-val mono">0</div></div>
+      <div class="kpi"><div class="brand-sub">Типів БпЛА</div><div id="kpiTypes" class="kpi-val mono">0</div></div>
+    </section>
+
+    <!-- ВКЛАДКА 1: ОБЛІК БПЛА -->
+    <section id="tab-records" class="card">
+      <h3 style="margin-bottom:12px;">Додати / оновити запис БпЛА</h3>
+      <form id="recordForm">
+        <input type="hidden" id="recId">
+        <div class="grid">
+          <div>
+            <label for="recUnit">Підрозділ</label>
+            <select id="recUnit" required></select>
+          </div>
+          <div>
+            <label for="recType">Тип БпЛА</label>
+            <select id="recType" required></select>
+          </div>
+          <div>
+            <label for="recSerial">Бортовий / серійний №</label>
+            <input id="recSerial" required placeholder="VMP-042">
+          </div>
+          <div>
+            <label for="recPilot">Екіпаж / пілот</label>
+            <input id="recPilot" placeholder="Позивний">
+          </div>
+          <div>
+            <label for="recSorties">Кількість вильотів</label>
+            <input id="recSorties" type="number" min="0" value="0">
+          </div>
+          <div>
+            <label for="recStatus">Статус</label>
+            <select id="recStatus">
+              <option value="Справний">Справний</option>
+              <option value="Ремонт">Ремонт</option>
+              <option value="Резерв">Резерв</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" id="recSubmitBtn">Зберегти запис</button>
+          <button type="button" id="recCancelBtn" class="secondary hidden">Скасувати</button>
+        </div>
+      </form>
+
+      <div class="table-wrap" style="margin-top:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Підрозділ</th>
+              <th>Тип БпЛА</th>
+              <th>Номер</th>
+              <th>Пілот</th>
+              <th>Вильоти</th>
+              <th>Статус</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: ЗАГАЛЬНА ТАБЛИЦЯ ВТРАТ -->
+    <section id="tab-losses" class="card hidden">
+      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+        <h3>Загальна таблиця втрат</h3>
+        <span id="lossesScopeBadge" class="badge"></span>
+      </div>
+      <form id="lossForm">
+        <div class="grid">
+          <div>
+            <label for="lossUnit">Підрозділ</label>
+            <select id="lossUnit" required></select>
+          </div>
+          <div>
+            <label for="lossType">Тип БпЛА</label>
+            <select id="lossType" required></select>
+          </div>
+          <div>
+            <label for="lossSerial">Бортовий №</label>
+            <input id="lossSerial" required placeholder="VMP-011">
+          </div>
+          <div>
+            <label for="lossDate">Дата втрати</label>
+            <input id="lossDate" type="date" required>
+          </div>
+          <div>
+            <label for="lossReason">Причина / обставини</label>
+            <input id="lossReason" required placeholder="РЕБ / ППО / технічна">
+          </div>
+        </div>
+        <button type="submit" id="lossSubmitBtn">Зафіксувати втрату</button>
+      </form>
+
+      <div class="table-wrap" style="margin-top:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Підрозділ</th>
+              <th>Тип БпЛА</th>
+              <th>Номер</th>
+              <th>Дата</th>
+              <th>Причина</th>
+              <th>Дії</th>
+            </tr>
+          </thead>
+          <tbody id="lossesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: КОРИСТУВАЧІ ТА РОЛІ -->
+    <section id="tab-users" class="card hidden">
+      <h3 style="margin-bottom:12px;">Призначення ролей і підрозділів</h3>
+      <form id="userRoleForm">
+        <div class="grid">
+          <div>
+            <label for="usrUid">Firebase Auth UID</label>
+            <input id="usrUid" required placeholder="uid користувача">
+          </div>
+          <div>
+            <label for="usrEmail">Email / позивний</label>
+            <input id="usrEmail" placeholder="user@brigade.ua">
+          </div>
+          <div>
+            <label for="usrRole">Роль</label>
+            <select id="usrRole"></select>
+          </div>
+          <div>
+            <label for="usrUnit">Підрозділ</label>
+            <select id="usrUnit"></select>
+          </div>
+          <div>
+            <label for="usrActive">Статус</label>
+            <select id="usrActive">
+              <option value="true">Активний</option>
+              <option value="false">Заблокований</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Зберегти профіль</button>
+      </form>
+
+      <div class="table-wrap" style="margin-top:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>UID</th>
+              <th>Email</th>
+              <th>Роль</th>
+              <th>Підрозділ</th>
+              <th>Активний</th>
+            </tr>
+          </thead>
+          <tbody id="usersTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ВСТАВТЕ ВАШІ КЛЮЧІ WEB APP З FIREBASE CONSOLE (ПРОЄКТ spartan3017ngu)
+    const FIREBASE_CONFIG = {
+      apiKey: "REPLACE_WITH_API_KEY",
+      authDomain: "spartan3017ngu.firebaseapp.com",
+      projectId: "spartan3017ngu",
+      storageBucket: "spartan3017ngu.firebasestorage.app",
+      messagingSenderId: "REPLACE_WITH_SENDER_ID",
+      appId: "REPLACE_WITH_APP_ID"
+    };
+
+    const UNITS = ['ББС', '1 БОП', '2 БОП', '3 БОП', 'АДН', 'РПТР', 'ЗРД', 'БЗ'];
+
+    const UAV_TYPES = [
+      'ВАМПІР',
+      'ВИРІЙ 15 PRO',
+      'Mavic 3T',
+      'Mavic 3 Pro',
+      'Autel EVO Max 4T',
+      'FPV 7"',
+      'FPV 10"',
+      'FPV Оптоволокно',
+      'Блискавка',
+      'SHARK',
+      'Лелека-100',
+      'Фурія',
+      'Матеріал / Ретранслятор'
+    ];
+
+    const ROLES = {
+      hq_cmd:      { label: 'Управління частини',       scope: 'all',  lossesScope: 'all',  canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
+      uav_service: { label: 'Служба БПЛА',              scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
+      tech_admin:  { label: 'Технічний адміністратор',  scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
+      hq_mod:      { label: 'Модератор управління',     scope: 'all',  lossesScope: 'all',  canManageUsers: false, canEditAll: true,  canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: false },
+      unit_admin:  { label: 'Адміністратор підрозділу', scope: 'unit', lossesScope: 'all',  canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: true  },
+      unit_mod:    { label: 'Модератор підрозділу',   scope: 'unit', lossesScope: 'all',  canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
+      unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
+    };
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let currentUser = null;
+    let unsubRecords = null;
+    let unsubLosses = null;
+    let unsubUsers = null;
+    let state = { records: [], losses: [], users: [], activeTab: 'records' };
+
+    const $ = (id) => document.getElementById(id);
+
+    function roleCfg() {
+      return ROLES[currentUser?.role] || ROLES.unit_pilot;
+    }
+
+    function canMutate(recordUnit, action = 'edit') {
+      const cfg = roleCfg();
+      if (action === 'delete') {
+        return cfg.canDeleteAll || (cfg.canDeleteOwnUnit && recordUnit === currentUser.unit);
+      }
+      return cfg.canEditAll || (cfg.canEditOwnUnit && recordUnit === currentUser.unit);
+    }
+
+    function showError(msg) {
+      const el = $('appError');
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function populateSelects() {
+      const cfg = roleCfg();
+      const unitOptions = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
+      const typeOptions = UAV_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
+      const roleOptions = Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+
+      $('recType').innerHTML = typeOptions;
+      $('lossType').innerHTML = typeOptions;
+      $('usrRole').innerHTML = roleOptions;
+      $('usrUnit').innerHTML = `<option value="УПРАВЛІННЯ">УПРАВЛІННЯ</option>` + unitOptions;
+
+      $('globalUavFilter').innerHTML = `<option value="ALL">Усі типи БпЛА (${UAV_TYPES.length})</option>` + typeOptions;
+
+      if (cfg.scope === 'all') {
+        $('globalUnitFilter').innerHTML = `<option value="ALL">Усі підрозділи</option>` + unitOptions;
+        $('globalUnitFilter').disabled = false;
+        $('recUnit').innerHTML = unitOptions;
+        $('recUnit').disabled = false;
+        $('lossUnit').innerHTML = unitOptions;
+        $('lossUnit').disabled = false;
+      } else {
+        $('globalUnitFilter').innerHTML = `<option value="${currentUser.unit}">${currentUser.unit}</option>`;
+        $('globalUnitFilter').disabled = true;
+        $('recUnit').innerHTML = `<option value="${currentUser.unit}">${currentUser.unit}</option>`;
+        $('recUnit').disabled = true;
+        $('lossUnit').innerHTML = `<option value="${currentUser.unit}">${currentUser.unit}</option>`;
+        $('lossUnit').disabled = true;
+      }
+
+      $('kpiTypes').textContent = UAV_TYPES.length;
+    }
+
+    function cleanupListeners() {
+      [unsubRecords, unsubLosses, unsubUsers].forEach(fn => { if (typeof fn === 'function') fn(); });
+      unsubRecords = unsubLosses = unsubUsers = null;
+    }
+
+    function startSubscriptions() {
+      cleanupListeners();
+      const cfg = roleCfg();
+
+      const recQuery = cfg.scope === 'all'
+        ? db.collection('uav_records').orderBy('createdAt', 'desc')
+        : db.collection('uav_records').where('unit', '==', currentUser.unit).orderBy('createdAt', 'desc');
+
+      unsubRecords = recQuery.onSnapshot(snap => {
+        state.records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, err => showError('Помилка читання обліку БпЛА: ' + err.message));
+
+      const lossQuery = cfg.lossesScope === 'all'
+        ? db.collection('losses').orderBy('createdAt', 'desc')
+        : db.collection('losses').where('unit', '==', currentUser.unit).orderBy('createdAt', 'desc');
+
+      unsubLosses = lossQuery.onSnapshot(snap => {
+        state.losses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, err => showError('Помилка читання втрат: ' + err.message));
+
+      if (cfg.canManageUsers) {
+        unsubUsers = db.collection('users').onSnapshot(snap => {
+          state.users = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+          renderUsers();
+        }, err => showError('Помилка читання користувачів: ' + err.message));
+      }
+    }
+
+    function filteredRecords() {
+      const uav = $('globalUavFilter').value;
+      const unit = $('globalUnitFilter').value;
+      return state.records.filter(r =>
+        (uav === 'ALL' || r.uavType === uav) &&
+        (unit === 'ALL' || r.unit === unit)
+      );
+    }
+
+    function filteredLosses() {
+      const uav = $('globalUavFilter').value;
+      const unit = $('globalUnitFilter').value;
+      const cfg = roleCfg();
+      return state.losses.filter(r => {
+        const unitOk = cfg.lossesScope === 'unit'
+          ? r.unit === currentUser.unit
+          : (unit === 'ALL' || r.unit === unit);
+        return (uav === 'ALL' || r.uavType === uav) && unitOk;
+      });
+    }
+
+    function renderAll() {
+      const recs = filteredRecords();
+      const losses = filteredLosses();
+      const cfg = roleCfg();
+
+      $('kpiBoards').textContent = recs.length;
+      $('kpiSorties').textContent = recs.reduce((acc, r) => acc + (Number(r.sorties) || 0), 0);
+      $('kpiLosses').textContent = losses.length;
+
+      $('lossesScopeBadge').textContent = cfg.lossesScope === 'all'
+        ? 'Загальна таблиця втрат (усі підрозділи)'
+        : `Втрати лише підрозділу: ${currentUser.unit}`;
+
+      $('recordsTbody').innerHTML = recs.map(r => {
+        const allowEdit = canMutate(r.unit, 'edit');
+        const allowDel = canMutate(r.unit, 'delete');
+        return `
+          <tr>
+            <td><span class="badge">${r.unit || ''}</span></td>
+            <td>${r.uavType || ''}</td>
+            <td class="mono">${r.serial || ''}</td>
+            <td>${r.pilot || ''}</td>
+            <td class="mono">${Number(r.sorties) || 0}</td>
+            <td><span class="badge">${r.status || ''}</span></td>
+            <td class="row">
+              ${allowEdit ? `<button class="secondary" onclick="editRecord('${r.id}')">Змінити</button>` : ''}
+              ${allowDel ? `<button class="danger" onclick="deleteDoc('uav_records','${r.id}')">Видалити</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7">Записів немає</td></tr>';
+
+      $('lossesTbody').innerHTML = losses.map(r => {
+        const allowDel = canMutate(r.unit, 'delete');
+        return `
+          <tr>
+            <td><span class="badge">${r.unit || ''}</span></td>
+            <td>${r.uavType || ''}</td>
+            <td class="mono">${r.serial || ''}</td>
+            <td class="mono">${r.date || ''}</td>
+            <td>${r.reason || ''}</td>
+            <td>${allowDel ? `<button class="danger" onclick="deleteDoc('losses','${r.id}')">Видалити</button>` : ''}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Записів втрат немає</td></tr>';
+    }
+
+    function renderUsers() {
+      $('usersTbody').innerHTML = state.users.map(u => `
+        <tr>
+          <td class="mono">${u.uid}</td>
+          <td>${u.email || ''}</td>
+          <td>${ROLES[u.role]?.label || u.role}</td>
+          <td>${u.unit || ''}</td>
+          <td>${u.active ? 'Так' : 'Ні'}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.editRecord = (id) => {
+      const r = state.records.find(x => x.id === id);
+      if (!r || !canMutate(r.unit, 'edit')) return;
+      $('recId').value = r.id;
+      $('recUnit').value = r.unit;
+      $('recType').value = r.uavType;
+      $('recSerial').value = r.serial;
+      $('recPilot').value = r.pilot || '';
+      $('recSorties').value = r.sorties || 0;
+      $('recStatus').value = r.status || 'Справний';
+      $('recCancelBtn').classList.remove('hidden');
+    };
+
+    window.deleteDoc = async (col, id) => {
+      if (!confirm('Підтвердити видалення запису?')) return;
+      try {
+        await db.collection(col).doc(id).delete();
+      } catch (err) {
+        showError('Не вдалося видалити: ' + err.message);
+      }
+    };
+
+    $('recordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfg = roleCfg();
+      const unit = cfg.scope === 'all' ? $('recUnit').value : currentUser.unit;
+      const payload = {
+        unit,
+        uavType: $('recType').value,
+        serial: $('recSerial').value.trim(),
+        pilot: $('recPilot').value.trim(),
+        sorties: Number($('recSorties').value) || 0,
+        status: $('recStatus').value,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      const id = $('recId').value;
+      try {
+        if (id) {
+          await db.collection('uav_records').doc(id).update(payload);
+        } else {
+          payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection('uav_records').add(payload);
+        }
+        $('recordForm').reset();
+        $('recId').value = '';
+        $('recCancelBtn').classList.add('hidden');
+        populateSelects();
+      } catch (err) {
+        showError('Помилка збереження: ' + err.message);
+      }
+    });
+
+    $('recCancelBtn').addEventListener('click', () => {
+      $('recordForm').reset();
+      $('recId').value = '';
+      $('recCancelBtn').classList.add('hidden');
+      populateSelects();
+    });
+
+    $('lossForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfg = roleCfg();
+      const unit = cfg.scope === 'all' ? $('lossUnit').value : currentUser.unit;
+      try {
+        await db.collection('losses').add({
+          unit,
+          uavType: $('lossType').value,
+          serial: $('lossSerial').value.trim(),
+          date: $('lossDate').value,
+          reason: $('lossReason').value.trim(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        $('lossForm').reset();
+        populateSelects();
+      } catch (err) {
+        showError('Помилка фіксації втрати: ' + err.message);
+      }
+    });
+
+    $('userRoleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!roleCfg().canManageUsers) return;
+      const uid = $('usrUid').value.trim();
+      try {
+        await db.collection('users').doc(uid).set({
+          email: $('usrEmail').value.trim(),
+          role: $('usrRole').value,
+          unit: $('usrUnit').value,
+          active: $('usrActive').value === 'true'
+        }, { merge: true });
+        $('userRoleForm').reset();
+      } catch (err) {
+        showError('Помилка збереження ролі: ' + err.message);
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        ['records', 'losses', 'users'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
+      });
+    });
+
+    $('globalUavFilter').addEventListener('change', renderAll);
+    $('globalUnitFilter').addEventListener('change', renderAll);
+
+    $('btnExportXlsx').addEventListener('click', () => {
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filteredRecords()), 'Облік_БпЛА');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filteredLosses()), 'Втрати');
+      XLSX.writeFile(wb, `brigade-uav-${new Date().toISOString().slice(0,10)}.xlsx`);
+    });
+
+    $('btnLogin').addEventListener('click', async () => {
+      $('authError').classList.add('hidden');
+      try {
+        await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value);
+      } catch (err) {
+        $('authError').textContent = err.message;
+        $('authError').classList.remove('hidden');
+      }
+    });
+
+    $('btnLogout').addEventListener('click', () => auth.signOut());
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        cleanupListeners();
+        currentUser = null;
+        $('mainApp').classList.add('hidden');
+        $('authScreen').classList.remove('hidden');
+        return;
+      }
+      const doc = await db.collection('users').doc(user.uid).get();
+      if (!doc.exists || doc.data().active !== true) {
+        showError('Обліковий запис не активований або відсутній у users/' + user.uid);
+        await auth.signOut();
+        return;
+      }
+      currentUser = { uid: user.uid, email: user.email, ...doc.data() };
+      const cfg = roleCfg();
+
+      $('authScreen').classList.add('hidden');
+      $('mainApp').classList.remove('hidden');
+      $('userMeta').textContent = `${currentUser.email || currentUser.uid} • ${cfg.label} • ${currentUser.unit || 'УПРАВЛІННЯ'}`;
+      $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
+      $('scopeNotice').textContent = cfg.scope === 'all'
+        ? 'Режим бригади: доступ до всіх підрозділів.'
+        : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА — лише свій підрозділ; втрати — ${cfg.lossesScope === 'all' ? 'загальна таблиця всіх підрозділів' : 'лише свій підрозділ'}.`;
+
+      populateSelects();
+      startSubscriptions();
+    });
+  </script>
+</body>
+</html>

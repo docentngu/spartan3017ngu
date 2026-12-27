@@ -141,17 +141,46 @@
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
     }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    @media (max-width: 960px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 560px) { .grid-4, .grid-3 { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
 
-    label { display: block; font-size: 11.5px; color: var(--ink-2); margin-bottom: 5px; font-weight: 600; }
+    /* Компактна сітка форми додавання борту */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: end;
+    }
+    .col-serial { grid-column: span 2; }
+    .col-mvo { grid-column: span 2; }
+    .col-starlink { grid-column: span 3; }
+    .col-unit { grid-column: span 2; }
+    .col-status { grid-column: span 3; }
+    .col-type { grid-column: span 3; }
+    .col-pilot { grid-column: span 3; }
+    .col-status-wide { grid-column: span 6; }
+
+    .board-grid.has-pilot .col-status-wide { grid-column: span 3; }
+    .board-grid.has-pilot .col-type { grid-column: span 3; }
+    .board-grid.has-pilot .col-pilot { grid-column: span 3; }
+    .board-grid.has-pilot .col-unit { grid-column: span 3; }
+
+    @media (max-width: 1120px) {
+      .board-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .col-serial, .col-mvo, .col-unit, .col-status, .col-type, .col-pilot, .col-status-wide { grid-column: span 2; }
+      .col-starlink { grid-column: span 4; }
+      .board-grid.has-pilot .col-status-wide { grid-column: span 2; }
+    }
+    @media (max-width: 680px) {
+      .board-grid { grid-template-columns: 1fr; }
+      .board-grid > div, .board-grid.has-pilot > div { grid-column: span 1 !important; }
+    }
+
+    label { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 4px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     input, select, textarea {
-      width: 100%; padding: 0 12px; border-radius: var(--r-sm);
+      width: 100%; padding: 0 10px; border-radius: var(--r-sm);
       border: 1px solid var(--line); background: var(--bg-input);
-      color: var(--ink); height: 42px; font-family: inherit; font-size: 13.5px;
+      color: var(--ink); height: 38px; font-family: inherit; font-size: 13px;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     input:focus, select:focus {
@@ -162,9 +191,9 @@
 
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 9px 14px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+      padding: 8px 13px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
       background: var(--accent); color: #fff; font-weight: 600; font-size: 13px;
-      cursor: pointer; min-height: 38px; transition: all 0.14s ease;
+      cursor: pointer; min-height: 36px; transition: all 0.14s ease;
     }
     button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
     button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
@@ -173,7 +202,7 @@
     button.danger-solid { background: linear-gradient(135deg, #ef4444, #b91c1c); border-color: rgba(254, 202, 202, 0.25); color: #fff; }
     button.ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     button.btn-primary-wide {
-      width: 100%; height: 44px; font-size: 14px;
+      width: 100%; height: 42px; font-size: 13.5px;
       background: linear-gradient(135deg, #3b82f6, #2563eb);
       border-color: rgba(147, 197, 253, 0.35);
       box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
@@ -183,12 +212,12 @@
       border: 1px dashed rgba(148, 163, 184, 0.26);
       background: rgba(7, 11, 20, 0.72);
       border-radius: var(--r-lg);
-      padding: 16px;
-      margin-bottom: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
     .section-head {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
     .section-title {
       display: inline-flex; align-items: center; gap: 8px;
@@ -216,7 +245,7 @@
     .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
     th { color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
     tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); }
@@ -423,39 +452,36 @@
 
       <form id="recordForm" class="board-box">
         <input type="hidden" id="recId">
-        <div class="grid-4" style="margin-bottom:10px;">
-          <div>
-            <label for="recSerial">Борт / Серійний № *</label>
+        <div id="recordGrid" class="board-grid">
+          <div class="col-serial">
+            <label for="recSerial">Серійний № *</label>
             <input id="recSerial" required placeholder="1000085973">
           </div>
-          <div>
-            <label for="recMvo">МВО (самостійне вказання)</label>
+          <div class="col-mvo">
+            <label for="recMvo">МВО</label>
             <input id="recMvo" list="mvoSuggestions" placeholder="Вкажіть МВО">
             <datalist id="mvoSuggestions">
               <option value="Служба БПЛА">
               <option value="Склад РАО">
             </datalist>
           </div>
-          <div>
+          <div class="col-starlink">
             <label for="recStarlink">KIT Starlink</label>
             <input id="recStarlink" placeholder="KIT4M06639505KBW">
           </div>
-          <div>
+          <div class="col-unit">
             <label for="recUnit">Підрозділ *</label>
             <select id="recUnit" required></select>
           </div>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:14px;">
-          <div>
+          <div class="col-type">
             <label for="recType">Тип БпЛА *</label>
             <select id="recType" required></select>
           </div>
-          <div id="recPilotWrap">
+          <div id="recPilotWrap" class="col-pilot hidden">
             <label for="recPilot">Екіпаж / пілот</label>
             <input id="recPilot" placeholder="Позивний">
           </div>
-          <div>
+          <div class="col-status-wide">
             <label for="recStatus">Стан</label>
             <select id="recStatus">
               <option value="Боєготовий">Боєготовий</option>
@@ -491,30 +517,30 @@
       </div>
 
       <form id="lossForm" class="board-box">
-        <div class="grid">
-          <div>
-            <label for="lossSerial">Бортовий № (підказка зі списку)</label>
+        <div class="board-grid">
+          <div class="col-serial">
+            <label for="lossSerial">Серійний № *</label>
             <input id="lossSerial" list="activeBoardsList" required placeholder="1000085973">
             <datalist id="activeBoardsList"></datalist>
           </div>
-          <div>
-            <label for="lossUnit">Підрозділ</label>
-            <select id="lossUnit" required></select>
-          </div>
-          <div>
-            <label for="lossType">Тип БпЛА</label>
-            <select id="lossType" required></select>
-          </div>
-          <div>
+          <div class="col-mvo">
             <label for="lossMvo">МВО</label>
             <input id="lossMvo" list="mvoSuggestions" placeholder="Вкажіть МВО">
           </div>
-          <div>
-            <label for="lossDate">Дата втрати</label>
+          <div class="col-unit">
+            <label for="lossUnit">Підрозділ *</label>
+            <select id="lossUnit" required></select>
+          </div>
+          <div class="col-type">
+            <label for="lossType">Тип БпЛА *</label>
+            <select id="lossType" required></select>
+          </div>
+          <div class="col-serial">
+            <label for="lossDate">Дата втрати *</label>
             <input id="lossDate" type="date" required>
           </div>
-          <div>
-            <label for="lossReason">Причина / обставини</label>
+          <div class="col-starlink">
+            <label for="lossReason">Причина / обставини *</label>
             <input id="lossReason" required placeholder="РЕБ / ППО / технічна">
           </div>
         </div>
@@ -721,6 +747,7 @@
       const cfg = roleCfg();
       const showPilot = canViewPilot();
       $('recPilotWrap').classList.toggle('hidden', !showPilot);
+      $('recordGrid').classList.toggle('has-pilot', showPilot);
       if (!showPilot) $('recPilot').value = '';
 
       $('recType').innerHTML = typeOptions;
@@ -939,7 +966,7 @@
       const btn = $('lossSubmitBtn'), cfg = roleCfg();
       const unit = cfg.scope === 'all' ? $('lossUnit').value : currentUser.unit;
       const serial = $('lossSerial').value.trim(), uavType = $('lossType').value, mvo = $('lossMvo').value.trim(), date = $('lossDate').value, reason = $('lossReason').value.trim();
-      if (!serial) return showError('Вкажіть бортовий №.');
+      if (!serial) return showError('Вкажіть серійний №.');
       btn.disabled = true; btn.textContent = 'Фіксуємо втрату...';
       try {
         const matchedBoard = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && r.unit === unit);

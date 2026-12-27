@@ -88,22 +88,58 @@
       display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
       background: var(--bg-surface-2); border: 1px solid var(--line);
     }
-    .auth-box { max-width: 440px; margin: 48px auto; }
+    .auth-box { max-width: 460px; margin: 40px auto; }
+    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .notice { padding: 10px 12px; border-radius: var(--r-sm); background: var(--warn-soft); color: #fbbf24; font-size: 12.5px; margin-bottom: 12px; }
+    .ok-box { padding: 10px 12px; border-radius: var(--r-sm); background: var(--ok-soft); color: #34d399; font-size: 12.5px; margin-bottom: 12px; }
     .error { padding: 10px 12px; border-radius: var(--r-sm); background: var(--danger-soft); color: #fca5a5; font-size: 12.5px; margin-bottom: 12px; }
   </style>
 </head>
 <body>
-  <!-- ЕКРАН ВХОДУ -->
+  <!-- ЕКРАН ВХОДУ ТА РЕЄСТРАЦІЇ -->
   <div id="authScreen" class="card auth-box">
-    <h2 style="margin-bottom:6px;">Вхід до системи БпЛА</h2>
+    <h2 id="authTitle" style="margin-bottom:6px;">Вхід до системи БпЛА</h2>
     <p class="brand-sub" style="margin-bottom:14px;">Бригадний облік • Firestore: spartan3017ngu</p>
+
+    <div class="auth-switch">
+      <button type="button" id="modeLoginBtn" class="tab-btn active">Вхід</button>
+      <button type="button" id="modeRegisterBtn" class="tab-btn">Реєстрація</button>
+    </div>
+
     <div id="authError" class="error hidden"></div>
-    <label for="loginEmail">Email</label>
-    <input id="loginEmail" type="email" autocomplete="username" placeholder="pilot@brigade.ua">
-    <label for="loginPass" style="margin-top:10px;">Пароль</label>
-    <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••">
-    <button id="btnLogin" style="width:100%; margin-top:14px;">Увійти</button>
+    <div id="authInfo" class="ok-box hidden"></div>
+
+    <!-- Форма входу -->
+    <form id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="username" required placeholder="docentngu@gmail.com">
+      <label for="loginPass" style="margin-top:10px;">Пароль</label>
+      <input id="loginPass" type="password" autocomplete="current-password" required placeholder="••••••••">
+      <button id="btnLogin" type="submit" style="width:100%; margin-top:14px;">Увійти</button>
+    </form>
+
+    <!-- Форма реєстрації -->
+    <form id="registerForm" class="hidden">
+      <label for="regCallsign">Позивний / ПІБ</label>
+      <input id="regCallsign" required placeholder="Наприклад: Сокіл / Іваненко І.І.">
+
+      <label for="regUnit" style="margin-top:10px;">Підрозділ</label>
+      <select id="regUnit" required></select>
+
+      <label for="regEmail" style="margin-top:10px;">Email</label>
+      <input id="regEmail" type="email" autocomplete="email" required placeholder="pilot@brigade.ua">
+
+      <label for="regPass" style="margin-top:10px;">Пароль (мін. 6 символів)</label>
+      <input id="regPass" type="password" autocomplete="new-password" minlength="6" required placeholder="••••••••">
+
+      <label for="regPass2" style="margin-top:10px;">Підтвердження пароля</label>
+      <input id="regPass2" type="password" autocomplete="new-password" minlength="6" required placeholder="••••••••">
+
+      <button id="btnRegister" type="submit" style="width:100%; margin-top:14px;">Зареєструватися</button>
+      <p class="brand-sub" style="margin-top:10px;">
+        Після реєстрації профіль створюється зі статусом <strong>очікує активації</strong>. Роль та доступ підтверджує Служба БПЛА або Технічний адміністратор.
+      </p>
+    </form>
   </div>
 
   <!-- ОСНОВНИЙ ДОДАТОК -->
@@ -248,7 +284,7 @@
 
     <!-- ВКЛАДКА 3: КОРИСТУВАЧІ ТА РОЛІ -->
     <section id="tab-users" class="card hidden">
-      <h3 style="margin-bottom:12px;">Призначення ролей і підрозділів</h3>
+      <h3 style="margin-bottom:12px;">Призначення ролей і активація користувачів</h3>
       <form id="userRoleForm">
         <div class="grid">
           <div>
@@ -256,7 +292,11 @@
             <input id="usrUid" required placeholder="uid користувача">
           </div>
           <div>
-            <label for="usrEmail">Email / позивний</label>
+            <label for="usrCallsign">Позивний / ПІБ</label>
+            <input id="usrCallsign" placeholder="Позивний">
+          </div>
+          <div>
+            <label for="usrEmail">Email</label>
             <input id="usrEmail" placeholder="user@brigade.ua">
           </div>
           <div>
@@ -271,7 +311,7 @@
             <label for="usrActive">Статус</label>
             <select id="usrActive">
               <option value="true">Активний</option>
-              <option value="false">Заблокований</option>
+              <option value="false">Очікує / заблокований</option>
             </select>
           </div>
         </div>
@@ -283,10 +323,12 @@
           <thead>
             <tr>
               <th>UID</th>
+              <th>Позивний</th>
               <th>Email</th>
               <th>Роль</th>
               <th>Підрозділ</th>
-              <th>Активний</th>
+              <th>Статус</th>
+              <th>Дії</th>
             </tr>
           </thead>
           <tbody id="usersTbody"></tbody>
@@ -346,6 +388,29 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function setAuthMode(mode) {
+      const isReg = mode === 'register';
+      $('modeLoginBtn').classList.toggle('active', !isReg);
+      $('modeRegisterBtn').classList.toggle('active', isReg);
+      $('authTitle').textContent = isReg ? 'Реєстрація в системі БпЛА' : 'Вхід до системи БпЛА';
+      $('loginForm').classList.toggle('hidden', isReg);
+      $('registerForm').classList.toggle('hidden', !isReg);
+      $('authError').classList.add('hidden');
+      $('authInfo').classList.add('hidden');
+    }
+
+    function showAuthError(msg) {
+      $('authInfo').classList.add('hidden');
+      $('authError').textContent = msg;
+      $('authError').classList.remove('hidden');
+    }
+
+    function showAuthInfo(msg) {
+      $('authError').classList.add('hidden');
+      $('authInfo').textContent = msg;
+      $('authInfo').classList.remove('hidden');
+    }
+
     function roleCfg() {
       return ROLES[currentUser?.role] || ROLES.unit_pilot;
     }
@@ -365,6 +430,10 @@
       el.classList.remove('hidden');
     }
 
+    function populateAuthSelects() {
+      $('regUnit').innerHTML = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
+    }
+
     function populateSelects() {
       const cfg = roleCfg();
       const unitOptions = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
@@ -375,7 +444,6 @@
       $('lossType').innerHTML = typeOptions;
       $('usrRole').innerHTML = roleOptions;
       $('usrUnit').innerHTML = `<option value="УПРАВЛІННЯ">УПРАВЛІННЯ</option>` + unitOptions;
-
       $('globalUavFilter').innerHTML = `<option value="ALL">Усі типи БпЛА (${UAV_TYPES.length})</option>` + typeOptions;
 
       if (cfg.scope === 'all') {
@@ -504,13 +572,41 @@
       $('usersTbody').innerHTML = state.users.map(u => `
         <tr>
           <td class="mono">${u.uid}</td>
+          <td>${u.callsign || ''}</td>
           <td>${u.email || ''}</td>
           <td>${ROLES[u.role]?.label || u.role}</td>
           <td>${u.unit || ''}</td>
-          <td>${u.active ? 'Так' : 'Ні'}</td>
+          <td><span class="badge">${u.active ? 'Активний' : 'Очікує'}</span></td>
+          <td class="row">
+            <button class="secondary" onclick="fillUserForm('${u.uid}')">Керувати</button>
+            ${!u.active ? `<button class="ok" onclick="approveUser('${u.uid}')">Активувати</button>` : ''}
+          </td>
         </tr>
       `).join('');
     }
+
+    window.fillUserForm = (uid) => {
+      const u = state.users.find(x => x.uid === uid);
+      if (!u) return;
+      $('usrUid').value = u.uid;
+      $('usrCallsign').value = u.callsign || '';
+      $('usrEmail').value = u.email || '';
+      $('usrRole').value = u.role || 'unit_pilot';
+      $('usrUnit').value = u.unit || UNITS[0];
+      $('usrActive').value = String(Boolean(u.active));
+    };
+
+    window.approveUser = async (uid) => {
+      try {
+        await db.collection('users').doc(uid).set({
+          active: true,
+          approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          approvedBy: currentUser.uid
+        }, { merge: true });
+      } catch (err) {
+        showError('Помилка активації: ' + err.message);
+      }
+    };
 
     window.editRecord = (id) => {
       const r = state.records.find(x => x.id === id);
@@ -597,22 +693,24 @@
       const uid = $('usrUid').value.trim();
       try {
         await db.collection('users').doc(uid).set({
+          callsign: $('usrCallsign').value.trim(),
           email: $('usrEmail').value.trim(),
           role: $('usrRole').value,
           unit: $('usrUnit').value,
-          active: $('usrActive').value === 'true'
+          active: $('usrActive').value === 'true',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         $('userRoleForm').reset();
       } catch (err) {
-        showError('Помилка збереження ролі: ' + err.message);
+        showError('Помилка збереження профілю: ' + err.message);
       }
     });
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.querySelectorAll('.nav-tabs .tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
         state.activeTab = tab;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
         ['records', 'losses', 'users'].forEach(t => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
       });
     });
@@ -627,17 +725,55 @@
       XLSX.writeFile(wb, `brigade-uav-${new Date().toISOString().slice(0,10)}.xlsx`);
     });
 
-    $('btnLogin').addEventListener('click', async () => {
+    $('modeLoginBtn').addEventListener('click', () => setAuthMode('login'));
+    $('modeRegisterBtn').addEventListener('click', () => setAuthMode('register'));
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
       $('authError').classList.add('hidden');
+      $('authInfo').classList.add('hidden');
       try {
         await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value);
       } catch (err) {
-        $('authError').textContent = err.message;
-        $('authError').classList.remove('hidden');
+        showAuthError(err.message);
+      }
+    });
+
+    $('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = $('regPass').value;
+      const pass2 = $('regPass2').value;
+      if (pass !== pass2) {
+        showAuthError('Паролі не збігаються.');
+        return;
+      }
+      const email = $('regEmail').value.trim();
+      const callsign = $('regCallsign').value.trim();
+      const unit = $('regUnit').value;
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        const uid = cred.user.uid;
+        await db.collection('users').doc(uid).set({
+          callsign,
+          email,
+          unit,
+          role: 'unit_pilot',
+          active: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await auth.signOut();
+        $('registerForm').reset();
+        setAuthMode('login');
+        showAuthInfo(`Заявку створено (UID: ${uid}). Очікуйте активації акаунту в панелі користувачів.`);
+      } catch (err) {
+        showAuthError(err.message);
       }
     });
 
     $('btnLogout').addEventListener('click', () => auth.signOut());
+
+    populateAuthSelects();
 
     auth.onAuthStateChanged(async (user) => {
       if (!user) {
@@ -647,25 +783,32 @@
         $('authScreen').classList.remove('hidden');
         return;
       }
-      const doc = await db.collection('users').doc(user.uid).get();
-      if (!doc.exists || doc.data().active !== true) {
-        showError('Обліковий запис не активований або відсутній у users/' + user.uid);
+      try {
+        const doc = await db.collection('users').doc(user.uid).get();
+        if (!doc.exists || doc.data().active !== true) {
+          await auth.signOut();
+          showAuthError('Акаунт очікує активації адміністратором (users/' + user.uid + ').');
+          return;
+        }
+        currentUser = { uid: user.uid, email: user.email, ...doc.data() };
+        const cfg = roleCfg();
+
+        $('authError').classList.add('hidden');
+        $('authInfo').classList.add('hidden');
+        $('authScreen').classList.add('hidden');
+        $('mainApp').classList.remove('hidden');
+        $('userMeta').textContent = `${currentUser.callsign ? currentUser.callsign + ' • ' : ''}${currentUser.email || currentUser.uid} • ${cfg.label} • ${currentUser.unit || 'УПРАВЛІННЯ'}`;
+        $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
+        $('scopeNotice').textContent = cfg.scope === 'all'
+          ? 'Режим бригади: доступ до всіх підрозділів.'
+          : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА — лише свій підрозділ; втрати — ${cfg.lossesScope === 'all' ? 'загальна таблиця всіх підрозділів' : 'лише свій підрозділ'}.`;
+
+        populateSelects();
+        startSubscriptions();
+      } catch (err) {
         await auth.signOut();
-        return;
+        showAuthError('Помилка перевірки профілю: ' + err.message);
       }
-      currentUser = { uid: user.uid, email: user.email, ...doc.data() };
-      const cfg = roleCfg();
-
-      $('authScreen').classList.add('hidden');
-      $('mainApp').classList.remove('hidden');
-      $('userMeta').textContent = `${currentUser.email || currentUser.uid} • ${cfg.label} • ${currentUser.unit || 'УПРАВЛІННЯ'}`;
-      $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
-      $('scopeNotice').textContent = cfg.scope === 'all'
-        ? 'Режим бригади: доступ до всіх підрозділів.'
-        : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА — лише свій підрозділ; втрати — ${cfg.lossesScope === 'all' ? 'загальна таблиця всіх підрозділів' : 'лише свій підрозділ'}.`;
-
-      populateSelects();
-      startSubscriptions();
     });
   </script>
 </body>

@@ -100,6 +100,7 @@
       padding: 9px 14px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
       background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; min-height: 38px;
     }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.secondary { background: var(--bg-surface-2); color: var(--ink); }
     button.danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239,68,68,.35); }
     button.ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16,185,129,.35); }
@@ -442,9 +443,9 @@
       unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
     };
 
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth(app);
+    const db = firebase.firestore(app);
 
     let currentUser = null;
     let unsubRecords = null, unsubLosses = null, unsubUsers = null;
@@ -477,14 +478,32 @@
       $('authInfo').classList.add('hidden');
     }
 
-    function showAuthError(msg) { $('authInfo').classList.add('hidden'); $('authError').textContent = msg; $('authError').classList.remove('hidden'); }
-    function showAuthInfo(msg) { $('authError').classList.add('hidden'); $('authInfo').textContent = msg; $('authInfo').classList.remove('hidden'); }
+    function showAuthError(msg) {
+      $('authInfo').classList.add('hidden');
+      $('authError').textContent = msg;
+      $('authError').classList.remove('hidden');
+    }
+
+    function showAuthInfo(msg) {
+      $('authError').classList.add('hidden');
+      $('authInfo').textContent = msg;
+      $('authInfo').classList.remove('hidden');
+    }
+
+    function populateAuthSelects() {
+      const unitOptions = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
+      $('regUnit').innerHTML = unitOptions;
+    }
 
     function populateSelects() {
-      const cfg = roleCfg();
       const unitOptions = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
       const typeOptions = UAV_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
       $('regUnit').innerHTML = unitOptions;
+      $('kpiTypes').textContent = UAV_TYPES.length;
+
+      if (!currentUser) return;
+
+      const cfg = roleCfg();
       $('recType').innerHTML = typeOptions;
       $('lossType').innerHTML = typeOptions;
       $('usrRole').innerHTML = Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
@@ -497,12 +516,12 @@
         $('recUnit').innerHTML = unitOptions; $('recUnit').disabled = false;
         $('lossUnit').innerHTML = unitOptions; $('lossUnit').disabled = false;
       } else {
-        $('globalUnitFilter').innerHTML = `<option value="${currentUser.unit}">${currentUser.unit}</option>`;
+        const unit = currentUser.unit || UNITS[0];
+        $('globalUnitFilter').innerHTML = `<option value="${unit}">${unit}</option>`;
         $('globalUnitFilter').disabled = true;
-        $('recUnit').innerHTML = `<option value="${currentUser.unit}">${currentUser.unit}</option>`; $('recUnit').disabled = true;
-        $('lossUnit').innerHTML = `<option value="${currentUser.unit}">${currentUser.unit}</option>`; $('lossUnit').disabled = true;
+        $('recUnit').innerHTML = `<option value="${unit}">${unit}</option>`; $('recUnit').disabled = true;
+        $('lossUnit').innerHTML = `<option value="${unit}">${unit}</option>`; $('lossUnit').disabled = true;
       }
-      $('kpiTypes').textContent = UAV_TYPES.length;
     }
 
     function cleanupListeners() {
@@ -513,8 +532,12 @@
     function startSubscriptions() {
       cleanupListeners();
       const cfg = roleCfg();
-      const recQ = cfg.scope === 'all' ? db.collection('uav_records').orderBy('createdAt', 'desc') : db.collection('uav_records').where('unit', '==', currentUser.unit).orderBy('createdAt', 'desc');
-      const lossQ = cfg.lossesScope === 'all' ? db.collection('losses').orderBy('createdAt', 'desc') : db.collection('losses').where('unit', '==', currentUser.unit).orderBy('createdAt', 'desc');
+      const recQ = cfg.scope === 'all'
+        ? db.collection('uav_records').orderBy('createdAt', 'desc')
+        : db.collection('uav_records').where('unit', '==', currentUser.unit).orderBy('createdAt', 'desc');
+      const lossQ = cfg.lossesScope === 'all'
+        ? db.collection('losses').orderBy('createdAt', 'desc')
+        : db.collection('losses').where('unit', '==', currentUser.unit).orderBy('createdAt', 'desc');
 
       unsubRecords = recQ.onSnapshot(s => { state.records = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); }, e => showError(e.message));
       unsubLosses = lossQ.onSnapshot(s => { state.losses = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); }, e => showError(e.message));
@@ -669,32 +692,80 @@
 
     $('modeLoginBtn').addEventListener('click', () => setAuthMode('login'));
     $('modeRegisterBtn').addEventListener('click', () => setAuthMode('register'));
-    $('loginForm').addEventListener('submit', async (e) => { e.preventDefault(); try { await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value); } catch (err) { showAuthError(err.message); } });
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('authError').classList.add('hidden');
+      $('authInfo').classList.add('hidden');
+      const btn = $('btnLogin');
+      btn.disabled = true;
+      btn.textContent = 'Входимо...';
+      try {
+        await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPass').value);
+      } catch (err) {
+        showAuthError(err.code ? `${err.code}: ${err.message}` : err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Увійти';
+      }
+    });
+
     $('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if ($('regPass').value !== $('regPass2').value) return showAuthError('Паролі не збігаються.');
+      const btn = $('btnRegister');
+      btn.disabled = true;
+      btn.textContent = 'Реєструємо...';
       try {
         const cred = await auth.createUserWithEmailAndPassword($('regEmail').value.trim(), $('regPass').value);
-        await db.collection('users').doc(cred.user.uid).set({ callsign: $('regCallsign').value.trim(), email: $('regEmail').value.trim(), unit: $('regUnit').value, role: 'unit_pilot', active: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        await auth.signOut(); $('registerForm').reset(); setAuthMode('login'); showAuthInfo('Заявку подано. Очікуйте активації адміністратором.');
-      } catch (err) { showAuthError(err.message); }
+        await db.collection('users').doc(cred.user.uid).set({
+          callsign: $('regCallsign').value.trim(),
+          email: $('regEmail').value.trim(),
+          unit: $('regUnit').value,
+          role: 'unit_pilot',
+          active: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await auth.signOut();
+        $('registerForm').reset();
+        setAuthMode('login');
+        showAuthInfo('Заявку подано. Очікуйте активації адміністратором.');
+      } catch (err) {
+        showAuthError(err.code ? `${err.code}: ${err.message}` : err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Зареєструватися';
+      }
     });
+
     $('btnLogout').addEventListener('click', () => auth.signOut());
 
-    populateSelects();
+    populateAuthSelects();
 
     auth.onAuthStateChanged(async (user) => {
       if (!user) { cleanupListeners(); currentUser = null; $('mainApp').classList.add('hidden'); $('authScreen').classList.remove('hidden'); return; }
-      const doc = await db.collection('users').doc(user.uid).get();
-      if (!doc.exists || doc.data().active !== true) { await auth.signOut(); showAuthError('Акаунт очікує активації адміністратором.'); return; }
-      currentUser = { uid: user.uid, email: user.email, ...doc.data() };
-      const cfg = roleCfg();
-      $('authScreen').classList.add('hidden'); $('mainApp').classList.remove('hidden');
-      $('userBadge').textContent = `${currentUser.callsign || currentUser.email} • ${cfg.label}`;
-      $('userSubMeta').textContent = `${currentUser.email || ''} • Підрозділ: ${currentUser.unit || 'УПРАВЛІННЯ'}`;
-      $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
-      $('scopeNotice').textContent = cfg.scope === 'all' ? 'Режим бригади: доступ до всіх підрозділів.' : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА — лише свій підрозділ; втрати — ${cfg.lossesScope === 'all' ? 'загальна таблиця всіх підрозділів' : 'лише свій підрозділ'}.`;
-      populateSelects(); startSubscriptions();
+      try {
+        const doc = await db.collection('users').doc(user.uid).get();
+        if (!doc.exists || doc.data().active !== true) {
+          await auth.signOut();
+          showAuthError(`Акаунт очікує активації адміністратором (users/${user.uid}).`);
+          return;
+        }
+        currentUser = { uid: user.uid, email: user.email, ...doc.data() };
+        const cfg = roleCfg();
+        $('authScreen').classList.add('hidden'); $('mainApp').classList.remove('hidden');
+        $('userBadge').textContent = `${currentUser.callsign || currentUser.email} • ${cfg.label}`;
+        $('userSubMeta').textContent = `${currentUser.email || ''} • Підрозділ: ${currentUser.unit || 'УПРАВЛІННЯ'}`;
+        $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
+        $('scopeNotice').textContent = cfg.scope === 'all'
+          ? 'Режим бригади: доступ до всіх підрозділів.'
+          : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА — лише свій підрозділ; втрати — ${cfg.lossesScope === 'all' ? 'загальна таблиця всіх підрозділів' : 'лише свій підрозділ'}.`;
+        populateSelects();
+        startSubscriptions();
+      } catch (err) {
+        await auth.signOut();
+        showAuthError('Помилка перевірки профілю: ' + (err.code ? `${err.code}: ${err.message}` : err.message));
+      }
     });
   </script>
 </body>

@@ -252,10 +252,28 @@
       appId: "1:1027908432256:web:f7008f9a02ae7cb4565165",
       measurementId: "G-MKL0RPJHMB"
     };
-    const UNITS = ['ББС', '1 БОП', '2 БОП', '3 БОП', 'АДН', 'РПТР', 'ЗРД', 'БЗ'];
+
+    const UNIT_CODES = {
+      bbs:   'ББС',
+      bop_1: '1 БОП',
+      bop_2: '2 БОП',
+      bop_3: '3 БОП',
+      adn:   'АДН',
+      rptr:  'РПТР',
+      zrd:   'ЗРД',
+      bz:    'БЗ',
+      hq:    'УПРАВЛІННЯ'
+    };
+    const UNIT_TO_CODE = Object.fromEntries(Object.entries(UNIT_CODES).map(([k, v]) => [v, k]));
+    const unitCode = (u) => UNIT_TO_CODE[u] || (u || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const unitLabel = (u) => UNIT_CODES[u] || UNIT_CODES[unitCode(u)] || u || '';
+    const sameUnit = (a, b) => unitCode(a) === unitCode(b);
+
+    const UNITS = ['bbs', 'bop_1', 'bop_2', 'bop_3', 'adn', 'rptr', 'zrd', 'bz'];
     const STATUS_CYCLE = ['Боєготовий', 'Справний', 'Ремонт', 'Резерв'];
     const UNIT_ROLES = ['unit_admin', 'unit_mod', 'unit_pilot'];
     const UAV_TYPES = ['ВАМПІР', 'ВИРІЙ 15 PRO', 'Mavic 3T', 'Mavic 3 Pro', 'Autel EVO Max 4T', 'FPV 7"', 'FPV 10"', 'FPV Оптоволокно', 'Блискавка', 'SHARK', 'Лелека-100', 'Фурія', 'Матеріал / Ретранслятор'];
+
     const ROLES = {
       hq_cmd:      { label: 'Управління частини',       scope: 'all',  lossesScope: 'all',  canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
       uav_service: { label: 'Служба БПЛА',              scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canCreateRecords: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
@@ -265,6 +283,7 @@
       unit_mod:    { label: 'Модератор підрозділу',   scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
       unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
     };
+
     const APPROVAL_META = {
       pending:      { text: 'Очікує мод./адм.', cls: 'badge-warn' },
       mod_approved: { text: 'Підтверджено мод.', cls: 'badge-info' },
@@ -282,8 +301,8 @@
     const $ = (id) => document.getElementById(id);
     const roleCfg = () => ROLES[currentUser?.role] || ROLES.unit_pilot;
     const canViewPilot = () => UNIT_ROLES.includes(currentUser?.role);
-    const normalizeSerial = (s) => (s || '').trim().toLowerCase().replace(/[^a-zа-яіїєґ0-9_-]+/gi, '_');
-    const lossDocId = (unit, serial) => `loss_${normalizeSerial(unit)}_${normalizeSerial(serial)}`;
+    const normalizeSerial = (s) => (s || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
+    const lossDocId = (unit, serial) => `loss_${unitCode(unit)}_${normalizeSerial(serial)}`;
 
     function toast(msg, type = 'ok') {
       const el = document.createElement('div'); el.className = `toast ${type}`; el.textContent = msg;
@@ -291,15 +310,15 @@
     }
     function canMutate(unit, action = 'edit') {
       const cfg = roleCfg();
-      if (action === 'delete') return cfg.canDeleteAll || (cfg.canDeleteOwnUnit && unit === currentUser.unit);
-      return cfg.canEditAll || (cfg.canEditOwnUnit && unit === currentUser.unit);
+      if (action === 'delete') return cfg.canDeleteAll || (cfg.canDeleteOwnUnit && sameUnit(unit, currentUser.unit));
+      return cfg.canEditAll || (cfg.canEditOwnUnit && sameUnit(unit, currentUser.unit));
     }
     function canApproveLoss(unit) {
       const r = currentUser?.role;
-      return ['uav_service', 'tech_admin', 'hq_mod'].includes(r) || (['unit_admin', 'unit_mod'].includes(r) && unit === currentUser.unit);
+      return ['uav_service', 'tech_admin', 'hq_mod'].includes(r) || (['unit_admin', 'unit_mod'].includes(r) && sameUnit(unit, currentUser.unit));
     }
     function canUpdateBoardFromLoss(unit) {
-      return canMutate(unit, 'edit') || (currentUser?.role === 'unit_mod' && unit === currentUser.unit);
+      return canMutate(unit, 'edit') || (currentUser?.role === 'unit_mod' && sameUnit(unit, currentUser.unit));
     }
     function showError(msg) {
       const el = $('appError'); el.textContent = msg || ''; el.classList.toggle('hidden', !msg);
@@ -316,10 +335,12 @@
     function showAuthError(msg) { $('authInfo').classList.add('hidden'); $('authError').textContent = msg; $('authError').classList.remove('hidden'); }
     function showAuthInfo(msg) { $('authError').classList.add('hidden'); $('authInfo').textContent = msg; $('authInfo').classList.remove('hidden'); }
 
-    function populateAuthSelects() { $('regUnit').innerHTML = UNITS.map(u => `<option value="${u}">${u}</option>`).join(''); }
+    function populateAuthSelects() {
+      $('regUnit').innerHTML = UNITS.map(u => `<option value="${u}">${unitLabel(u)}</option>`).join('');
+    }
 
     function populateSelects() {
-      const unitOptions = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
+      const unitOptions = UNITS.map(u => `<option value="${u}">${unitLabel(u)}</option>`).join('');
       const typeOptions = UAV_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
       $('regUnit').innerHTML = unitOptions; $('kpiTypes').textContent = UAV_TYPES.length;
       if (!currentUser) return;
@@ -329,15 +350,15 @@
       if (!showPilot) $('recPilot').value = '';
       $('recType').innerHTML = typeOptions; $('lossType').innerHTML = typeOptions;
       $('usrRole').innerHTML = Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
-      $('usrUnit').innerHTML = `<option value="УПРАВЛІННЯ">УПРАВЛІННЯ</option>` + unitOptions;
+      $('usrUnit').innerHTML = `<option value="hq">${unitLabel('hq')}</option>` + unitOptions;
       $('globalUavFilter').innerHTML = `<option value="ALL">Усі типи БпЛА (${UAV_TYPES.length})</option>` + typeOptions;
       if (cfg.scope === 'all') {
         $('globalUnitFilter').innerHTML = `<option value="ALL">Усі підрозділи</option>` + unitOptions; $('globalUnitFilter').disabled = false;
         $('recUnit').innerHTML = unitOptions; $('recUnit').disabled = false; $('lossUnit').innerHTML = unitOptions; $('lossUnit').disabled = false;
       } else {
-        const u = currentUser.unit || UNITS[0];
-        $('globalUnitFilter').innerHTML = `<option value="${u}">${u}</option>`; $('globalUnitFilter').disabled = true;
-        $('recUnit').innerHTML = `<option value="${u}">${u}</option>`; $('recUnit').disabled = true; $('lossUnit').innerHTML = `<option value="${u}">${u}</option>`; $('lossUnit').disabled = true;
+        const u = unitCode(currentUser.unit) || UNITS[0];
+        $('globalUnitFilter').innerHTML = `<option value="${u}">${unitLabel(u)}</option>`; $('globalUnitFilter').disabled = true;
+        $('recUnit').innerHTML = `<option value="${u}">${unitLabel(u)}</option>`; $('recUnit').disabled = true; $('lossUnit').innerHTML = `<option value="${u}">${unitLabel(u)}</option>`; $('lossUnit').disabled = true;
       }
       if (!$('lossDate').value) $('lossDate').value = new Date().toISOString().slice(0, 10);
     }
@@ -347,8 +368,10 @@
     function startSubscriptions() {
       cleanupListeners();
       const cfg = roleCfg();
-      const recQ = cfg.scope === 'all' ? db.collection('uav_records') : db.collection('uav_records').where('unit', '==', currentUser.unit);
-      const lossQ = cfg.lossesScope === 'all' ? db.collection('losses') : db.collection('losses').where('unit', '==', currentUser.unit);
+      const uCode = unitCode(currentUser.unit);
+      const uVariants = Array.from(new Set([uCode, unitLabel(uCode)].filter(Boolean)));
+      const recQ = cfg.scope === 'all' ? db.collection('uav_records') : db.collection('uav_records').where('unit', 'in', uVariants);
+      const lossQ = cfg.lossesScope === 'all' ? db.collection('losses') : db.collection('losses').where('unit', 'in', uVariants);
       unsubRecords = recQ.onSnapshot(s => { state.records = sortByCreatedDesc(s.docs.map(d => ({ id: d.id, ...d.data() }))); renderAll(); }, e => showError('Помилка читання бортів: ' + e.message));
       unsubLosses = lossQ.onSnapshot(s => { state.losses = sortByCreatedDesc(s.docs.map(d => ({ id: d.id, ...d.data() }))); renderAll(); }, e => showError('Помилка читання втрат: ' + e.message));
       if (cfg.canManageUsers) {
@@ -358,11 +381,11 @@
 
     const filteredRecords = () => {
       const uav = $('globalUavFilter')?.value || 'ALL', unit = $('globalUnitFilter')?.value || 'ALL', showLost = Boolean($('showLostBoardsToggle')?.checked);
-      return state.records.filter(r => (uav === 'ALL' || r.uavType === uav) && (unit === 'ALL' || r.unit === unit) && (showLost || r.status !== 'Втрачений'));
+      return state.records.filter(r => (uav === 'ALL' || r.uavType === uav) && (unit === 'ALL' || sameUnit(r.unit, unit)) && (showLost || r.status !== 'Втрачений'));
     };
     const filteredLosses = () => {
       const cfg = roleCfg(), uav = $('globalUavFilter')?.value || 'ALL', unit = $('globalUnitFilter')?.value || 'ALL';
-      return state.losses.filter(r => (cfg.lossesScope === 'unit' ? r.unit === currentUser.unit : (unit === 'ALL' || r.unit === unit)) && (uav === 'ALL' || r.uavType === uav));
+      return state.losses.filter(r => (cfg.lossesScope === 'unit' ? sameUnit(r.unit, currentUser.unit) : (unit === 'ALL' || sameUnit(r.unit, unit))) && (uav === 'ALL' || r.uavType === uav));
     };
 
     function renderApprovalButtons(loss) {
@@ -377,30 +400,30 @@
       const recs = filteredRecords(), losses = filteredLosses(), cfg = roleCfg(), uav = $('globalUavFilter')?.value || 'ALL', showPilot = canViewPilot(), showLost = Boolean($('showLostBoardsToggle')?.checked);
       $('boardsHeading').textContent = `${showLost ? 'Усі борти (включно з втраченими)' : 'Наявні борти'} ${uav !== 'ALL' ? `«${uav}» ` : ''}(${recs.length} шт.)`;
       $('kpiBoards').textContent = recs.length; $('kpiLosses').textContent = losses.length;
-      $('lossesScopeBadge').textContent = cfg.lossesScope === 'all' ? 'Загальна таблиця втрат (усі підрозділи)' : `Втрати лише підрозділу: ${currentUser.unit}`;
-      $('activeBoardsList').innerHTML = state.records.filter(r => r.status !== 'Втрачений').map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${r.unit || ''}</option>`).join('');
+      $('lossesScopeBadge').textContent = cfg.lossesScope === 'all' ? 'Загальна таблиця втрат (усі підрозділи)' : `Втрати лише підрозділу: ${unitLabel(currentUser.unit)}`;
+      $('activeBoardsList').innerHTML = state.records.filter(r => r.status !== 'Втрачений').map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${unitLabel(r.unit)}</option>`).join('');
 
       $('recordsThead').innerHTML = `<tr><th>№</th><th>Борт №</th><th>МВО</th><th>KIT Starlink</th><th>Підрозділ</th><th>Тип</th>${showPilot ? '<th>Екіпаж / пілот</th>' : ''}<th>Стан</th><th>Дія</th></tr>`;
       $('recordsTbody').innerHTML = recs.map((r, i) => {
         const isLost = r.status === 'Втрачений', cls = isLost ? 'badge-red' : (['Боєготовий', 'Справний'].includes(r.status) ? 'badge-ok' : 'badge-warn');
-        return `<tr><td class="mono">${i + 1}</td><td class="mono"><strong>${r.serial || ''}</strong></td><td>${r.mvo || '—'}</td><td class="mono">${r.starlink || '—'}</td><td><span class="badge">${r.unit || ''}</span></td><td>${r.uavType || ''}</td>${showPilot ? `<td>${r.pilot || '—'}</td>` : ''}<td><span class="badge ${cls}">${r.status || 'Боєготовий'}</span></td><td class="row">${canMutate(r.unit, 'edit') ? `<button class="secondary" onclick="cycleStatus('${r.id}')">Стан</button><button class="secondary" onclick="editRecord('${r.id}')">Змінити</button>` : ''}${canMutate(r.unit, 'delete') ? `<button class="danger" onclick="deleteDoc('uav_records','${r.id}')">✕</button>` : ''}</td></tr>`;
+        return `<tr><td class="mono">${i + 1}</td><td class="mono"><strong>${r.serial || ''}</strong></td><td>${r.mvo || '—'}</td><td class="mono">${r.starlink || '—'}</td><td><span class="badge">${unitLabel(r.unit)}</span></td><td>${r.uavType || ''}</td>${showPilot ? `<td>${r.pilot || '—'}</td>` : ''}<td><span class="badge ${cls}">${r.status || 'Боєготовий'}</span></td><td class="row">${canMutate(r.unit, 'edit') ? `<button class="secondary" onclick="cycleStatus('${r.id}')">Стан</button><button class="secondary" onclick="editRecord('${r.id}')">Змінити</button>` : ''}${canMutate(r.unit, 'delete') ? `<button class="danger" onclick="deleteDoc('uav_records','${r.id}')">✕</button>` : ''}</td></tr>`;
       }).join('') || `<tr><td colspan="${showPilot ? 9 : 8}" style="color:var(--ink-2);text-align:center;padding:24px;">Бортів немає</td></tr>`;
 
       $('lossesTbody').innerHTML = losses.map((r, i) => {
         const meta = APPROVAL_META[r.approvalStatus] || APPROVAL_META.pending;
-        return `<tr><td class="mono">${i + 1}</td><td><span class="badge">${r.unit || ''}</span></td><td>${r.uavType || ''}</td><td class="mono"><strong>${r.serial || ''}</strong></td><td>${r.mvo || '—'}</td><td class="mono">${r.starlink || '—'}</td><td class="mono">${r.date || ''}</td><td>${r.reason || ''}</td><td><span class="badge ${meta.cls}">${meta.text}</span></td><td class="row">${renderApprovalButtons(r)}</td></tr>`;
+        return `<tr><td class="mono">${i + 1}</td><td><span class="badge">${unitLabel(r.unit)}</span></td><td>${r.uavType || ''}</td><td class="mono"><strong>${r.serial || ''}</strong></td><td>${r.mvo || '—'}</td><td class="mono">${r.starlink || '—'}</td><td class="mono">${r.date || ''}</td><td>${r.reason || ''}</td><td><span class="badge ${meta.cls}">${meta.text}</span></td><td class="row">${renderApprovalButtons(r)}</td></tr>`;
       }).join('') || '<tr><td colspan="10" style="color:var(--ink-2);text-align:center;padding:24px;">Записів втрат немає</td></tr>';
     }
 
     function renderUsers() {
-      $('usersTbody').innerHTML = state.users.map(u => `<tr><td class="mono">${u.uid}</td><td>${u.callsign || ''}</td><td>${u.email || ''}</td><td>${ROLES[u.role]?.label || u.role}</td><td><span class="badge">${u.unit || ''}</span></td><td><span class="badge ${u.active ? 'badge-ok' : 'badge-warn'}">${u.active ? 'Активний' : 'Очікує'}</span></td><td class="row"><button class="secondary" onclick="fillUserForm('${u.uid}')">Керувати</button>${!u.active ? `<button class="ok" onclick="approveUser('${u.uid}')">Активувати</button>` : ''}</td></tr>`).join('');
+      $('usersTbody').innerHTML = state.users.map(u => `<tr><td class="mono">${u.uid}</td><td>${u.callsign || ''}</td><td>${u.email || ''}</td><td>${ROLES[u.role]?.label || u.role}</td><td><span class="badge">${unitLabel(u.unit)}</span></td><td><span class="badge ${u.active ? 'badge-ok' : 'badge-warn'}">${u.active ? 'Активний' : 'Очікує'}</span></td><td class="row"><button class="secondary" onclick="fillUserForm('${u.uid}')">Керувати</button>${!u.active ? `<button class="ok" onclick="approveUser('${u.uid}')">Активувати</button>` : ''}</td></tr>`).join('');
     }
 
     $('lossSerial').addEventListener('change', () => {
       const serial = $('lossSerial').value.trim().toLowerCase();
       const found = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial);
       if (!found) return;
-      if (roleCfg().scope === 'all') $('lossUnit').value = found.unit;
+      if (roleCfg().scope === 'all') $('lossUnit').value = unitCode(found.unit);
       $('lossType').value = found.uavType; if (found.mvo) $('lossMvo').value = found.mvo; if (found.starlink) $('lossStarlink').value = found.starlink;
     });
 
@@ -421,7 +444,7 @@
       else if (nextStatus === 'rejected') { patch.rejectedBy = currentUser.uid; patch.rejectedAt = firebase.firestore.FieldValue.serverTimestamp(); }
       try {
         await db.collection('losses').doc(lossId).update(patch);
-        const board = state.records.find(r => r.unit === loss.unit && (r.serial || '').trim().toLowerCase() === (loss.serial || '').trim().toLowerCase());
+        const board = state.records.find(r => sameUnit(r.unit, loss.unit) && (r.serial || '').trim().toLowerCase() === (loss.serial || '').trim().toLowerCase());
         if (board && canUpdateBoardFromLoss(board.unit)) {
           if (nextStatus === 'approved' && board.status !== 'Втрачений') {
             await db.collection('uav_records').doc(board.id).update({ previousStatus: board.status || 'Боєготовий', status: 'Втрачений', updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
@@ -443,7 +466,7 @@
     window.editRecord = (id) => {
       const r = state.records.find(x => x.id === id); if (!r || !canMutate(r.unit, 'edit')) return;
       $('recordForm').classList.remove('hidden'); $('recId').value = r.id; $('recSerial').value = r.serial || ''; $('recMvo').value = r.mvo || '';
-      $('recStarlink').value = r.starlink || ''; $('recUnit').value = r.unit; $('recType').value = r.uavType; $('recPilot').value = canViewPilot() ? (r.pilot || '') : '';
+      $('recStarlink').value = r.starlink || ''; $('recUnit').value = unitCode(r.unit); $('recType').value = r.uavType; $('recPilot').value = canViewPilot() ? (r.pilot || '') : '';
       $('recStatus').value = r.status || 'Боєготовий'; $('recSubmitBtn').textContent = 'Зберегти зміни борту'; $('recCancelBtn').classList.remove('hidden');
     };
 
@@ -455,7 +478,7 @@
       catch (err) { showError('Не вдалося видалити: ' + err.message); }
     };
 
-    window.fillUserForm = (uid) => { const u = state.users.find(x => x.uid === uid); if (!u) return; $('usrUid').value = u.uid; $('usrCallsign').value = u.callsign || ''; $('usrEmail').value = u.email || ''; $('usrRole').value = u.role || 'unit_pilot'; $('usrUnit').value = u.unit || UNITS[0]; $('usrActive').value = String(Boolean(u.active)); };
+    window.fillUserForm = (uid) => { const u = state.users.find(x => x.uid === uid); if (!u) return; $('usrUid').value = u.uid; $('usrCallsign').value = u.callsign || ''; $('usrEmail').value = u.email || ''; $('usrRole').value = u.role || 'unit_pilot'; $('usrUnit').value = unitCode(u.unit) || UNITS[0]; $('usrActive').value = String(Boolean(u.active)); };
     window.approveUser = async (uid) => { try { await db.collection('users').doc(uid).set({ active: true, approvedBy: currentUser.uid }, { merge: true }); toast('Користувача активовано.', 'ok'); } catch (err) { showError('Помилка активації: ' + err.message); } };
 
     $('recordForm').addEventListener('submit', async (e) => {
@@ -463,7 +486,7 @@
       const cfg = roleCfg(), id = $('recId').value;
       if (!cfg.canCreateRecords && !id) return showError('Недостатньо прав для додавання борту.');
       const existing = id ? state.records.find(x => x.id === id) : null;
-      const payload = { unit: cfg.scope === 'all' ? $('recUnit').value : currentUser.unit, uavType: $('recType').value, serial: $('recSerial').value.trim(), mvo: $('recMvo').value.trim(), starlink: $('recStarlink').value.trim(), pilot: canViewPilot() ? $('recPilot').value.trim() : (existing?.pilot || ''), status: $('recStatus').value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+      const payload = { unit: cfg.scope === 'all' ? unitCode($('recUnit').value) : unitCode(currentUser.unit), uavType: $('recType').value, serial: $('recSerial').value.trim(), mvo: $('recMvo').value.trim(), starlink: $('recStarlink').value.trim(), pilot: canViewPilot() ? $('recPilot').value.trim() : (existing?.pilot || ''), status: $('recStatus').value, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
       try {
         if (id) { await db.collection('uav_records').doc(id).update(payload); toast(`Борт ${payload.serial} оновлено.`, 'ok'); }
         else { payload.createdAt = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('uav_records').add(payload); toast(`Борт ${payload.serial} додано на облік.`, 'ok'); }
@@ -476,17 +499,17 @@
     $('lossForm').addEventListener('submit', async (e) => {
       e.preventDefault(); showError('');
       const btn = $('lossSubmitBtn'), cfg = roleCfg();
-      const unit = cfg.scope === 'all' ? $('lossUnit').value : currentUser.unit;
+      const unit = cfg.scope === 'all' ? unitCode($('lossUnit').value) : unitCode(currentUser.unit);
       const serial = $('lossSerial').value.trim(), serialNorm = normalizeSerial(serial);
       const uavType = $('lossType').value, mvo = $('lossMvo').value.trim(), starlink = $('lossStarlink').value.trim(), date = $('lossDate').value, reason = $('lossReason').value.trim();
       if (!serial || !serialNorm) return showError('Вкажіть коректний серійний №.');
-      if (state.losses.find(l => l.unit === unit && (l.serialNorm === serialNorm || normalizeSerial(l.serial) === serialNorm))) {
-        return showError(`Втрату для борту № ${serial} у підрозділі ${unit} вже зафіксовано.`);
+      if (state.losses.find(l => sameUnit(l.unit, unit) && (l.serialNorm === serialNorm || normalizeSerial(l.serial) === serialNorm))) {
+        return showError(`Втрату для борту № ${serial} у підрозділі ${unitLabel(unit)} вже зафіксовано.`);
       }
 
       btn.disabled = true; btn.textContent = 'Фіксуємо втрату...';
       try {
-        const board = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && r.unit === unit);
+        const board = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && sameUnit(r.unit, unit));
         const ref = db.collection('losses').doc(lossDocId(unit, serial));
         const snap = await ref.get();
         if (snap.exists) { const dup = new Error('Duplicate loss'); dup.code = 'already-exists'; throw dup; }
@@ -511,7 +534,7 @@
         $('lossForm').reset(); $('lossDate').value = new Date().toISOString().slice(0, 10); populateSelects();
       } catch (err) {
         const isDup = err?.code === 'already-exists';
-        showError(isDup ? `Втрату для борту № ${serial} у підрозділі ${unit} вже зафіксовано.` : `Не вдалося зафіксувати втрату (${err.code || 'err'}): ${err.message}`);
+        showError(isDup ? `Втрату для борту № ${serial} у підрозділі ${unitLabel(unit)} вже зафіксовано.` : `Не вдалося зафіксувати втрату (${err.code || 'err'}): ${err.message}`);
         toast(isDup ? 'Дублікат втрати заблоковано' : 'Помилка фіксації втрати', 'err');
       } finally {
         btn.disabled = false; btn.textContent = 'Зафіксувати втрату (борт залишається в обліку до підтвердження)';
@@ -520,7 +543,7 @@
 
     $('userRoleForm').addEventListener('submit', async (e) => {
       e.preventDefault(); if (!roleCfg().canManageUsers) return;
-      try { await db.collection('users').doc($('usrUid').value.trim()).set({ callsign: $('usrCallsign').value.trim(), email: $('usrEmail').value.trim(), role: $('usrRole').value, unit: $('usrUnit').value, active: $('usrActive').value === 'true' }, { merge: true }); $('userRoleForm').reset(); toast('Профіль збережено.', 'ok'); }
+      try { await db.collection('users').doc($('usrUid').value.trim()).set({ callsign: $('usrCallsign').value.trim(), email: $('usrEmail').value.trim(), role: $('usrRole').value, unit: unitCode($('usrUnit').value), active: $('usrActive').value === 'true' }, { merge: true }); $('userRoleForm').reset(); toast('Профіль збережено.', 'ok'); }
       catch (err) { showError('Помилка збереження профілю: ' + err.message); }
     });
 
@@ -533,9 +556,9 @@
     $('globalUnitFilter').addEventListener('change', renderAll);
     $('showLostBoardsToggle').addEventListener('change', renderAll);
     $('btnExportXlsx').addEventListener('click', () => {
-      const showPilot = canViewPilot(), exportRecs = filteredRecords().map(({ pilot, ...rest }) => showPilot ? { ...rest, pilot } : rest), wb = XLSX.utils.book_new();
+      const showPilot = canViewPilot(), exportRecs = filteredRecords().map(({ pilot, ...rest }) => showPilot ? { ...rest, unitLabel: unitLabel(rest.unit), pilot } : { ...rest, unitLabel: unitLabel(rest.unit) }), wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRecs), 'Борти');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filteredLosses()), 'Втрати');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filteredLosses().map(l => ({ ...l, unitLabel: unitLabel(l.unit) }))), 'Втрати');
       XLSX.writeFile(wb, `brigade-uav-${new Date().toISOString().slice(0, 10)}.xlsx`);
     });
     $('modeLoginBtn').addEventListener('click', () => setAuthMode('login'));
@@ -546,7 +569,7 @@
       if ($('regPass').value !== $('regPass2').value) return showAuthError('Паролі не збігаються.');
       try {
         const cred = await auth.createUserWithEmailAndPassword($('regEmail').value.trim(), $('regPass').value);
-        await db.collection('users').doc(cred.user.uid).set({ callsign: $('regCallsign').value.trim(), email: $('regEmail').value.trim(), unit: $('regUnit').value, role: 'unit_pilot', active: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await db.collection('users').doc(cred.user.uid).set({ callsign: $('regCallsign').value.trim(), email: $('regEmail').value.trim(), unit: unitCode($('regUnit').value), role: 'unit_pilot', active: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         await auth.signOut(); $('registerForm').reset(); setAuthMode('login'); showAuthInfo('Заявку подано. Очікуйте активації адміністратором.');
       } catch (err) { showAuthError(err.message); }
     });
@@ -562,9 +585,9 @@
         const cfg = roleCfg();
         $('authScreen').classList.add('hidden'); $('mainApp').classList.remove('hidden');
         $('userBadgeText').textContent = `${currentUser.callsign || currentUser.email} • ${cfg.label}`;
-        $('userSubMeta').textContent = `${currentUser.email || ''} • Підрозділ: ${currentUser.unit || 'УПРАВЛІННЯ'}`;
+        $('userSubMeta').textContent = `${currentUser.email || ''} • Підрозділ: ${unitLabel(currentUser.unit) || unitLabel('hq')}`;
         $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
-        $('scopeNotice').textContent = cfg.scope === 'all' ? 'Режим бригади: доступ до всіх підрозділів.' : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА та втрати — лише свій підрозділ.`;
+        $('scopeNotice').textContent = cfg.scope === 'all' ? 'Режим бригади: доступ до всіх підрозділів.' : `Обмеження підрозділу (${unitLabel(currentUser.unit)}): облік БпЛА та втрати — лише свій підрозділ.`;
         populateSelects(); startSubscriptions();
       } catch (err) { await auth.signOut(); showAuthError('Помилка перевірки профілю: ' + err.message); }
     });

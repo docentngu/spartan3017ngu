@@ -156,24 +156,17 @@
     .board-grid.loss-grid {
       grid-template-columns: 1.05fr 1fr 1.35fr 0.85fr 1.25fr 0.95fr 1.2fr;
     }
-    .board-grid > div {
-      min-width: 0;
-      grid-column: auto;
-    }
+    .board-grid > div { min-width: 0; grid-column: auto; }
 
     @media (max-width: 1120px) {
       .board-grid,
       .board-grid.has-pilot,
-      .board-grid.loss-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
+      .board-grid.loss-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 680px) {
       .board-grid,
       .board-grid.has-pilot,
-      .board-grid.loss-grid {
-        grid-template-columns: 1fr;
-      }
+      .board-grid.loss-grid { grid-template-columns: 1fr; }
     }
 
     label { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 4px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -746,11 +739,17 @@
 
     function canAdminApproveLoss(lossUnit) {
       const r = currentUser?.role;
-      return ['uav_service', 'tech_admin', 'hq_mod'].includes(r) || (r === 'unit_admin' && lossUnit === currentUser.unit);
+      return ['uav_service', 'tech_admin', 'hq_mod'].includes(r) ||
+        (['unit_admin', 'unit_mod'].includes(r) && lossUnit === currentUser.unit);
     }
 
     function canRejectLoss(lossUnit) {
       return canModApproveLoss(lossUnit) || canAdminApproveLoss(lossUnit);
+    }
+
+    function canUpdateBoardStatusFromLoss(boardUnit) {
+      const r = currentUser?.role;
+      return canMutate(boardUnit, 'edit') || (r === 'unit_mod' && boardUnit === currentUser.unit);
     }
 
     function showError(msg) {
@@ -864,9 +863,6 @@
     function renderApprovalButtons(loss) {
       const st = loss.approvalStatus || 'pending';
       const btns = [];
-      if (canModApproveLoss(loss.unit) && st === 'pending') {
-        btns.push(`<button class="ok" onclick="decideLoss('${loss.id}', 'mod_approved')">Підтвердити (мод)</button>`);
-      }
       if (canAdminApproveLoss(loss.unit) && st !== 'approved') {
         btns.push(`<button class="ok" onclick="decideLoss('${loss.id}', 'approved')">Підтвердити</button>`);
       }
@@ -1020,7 +1016,7 @@
           r => r.unit === loss.unit && (r.serial || '').trim().toLowerCase() === (loss.serial || '').trim().toLowerCase()
         );
 
-        if (matchedBoard && canMutate(matchedBoard.unit, 'edit')) {
+        if (matchedBoard && canUpdateBoardStatusFromLoss(matchedBoard.unit)) {
           if (nextStatus === 'approved' && matchedBoard.status !== 'Втрачений') {
             await db.collection('uav_records').doc(matchedBoard.id).update({
               previousStatus: matchedBoard.status || 'Боєготовий',
@@ -1133,9 +1129,10 @@
       try {
         const matchedBoard = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && r.unit === unit);
         const docId = lossDocId(unit, serial);
-        const initialStatus = currentUser.role === 'unit_pilot' ? 'pending' : (currentUser.role === 'unit_mod' ? 'mod_approved' : 'approved');
+        const ref = db.collection('losses').doc(docId);
+        const initialStatus = currentUser.role === 'unit_pilot' ? 'pending' : 'approved';
 
-        await db.collection('losses').doc(docId).create({
+        const lossPayload = {
           unit,
           uavType,
           serial,
@@ -1147,9 +1144,23 @@
           approvalStatus: initialStatus,
           createdBy: currentUser.uid,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (initialStatus === 'approved') {
+          lossPayload.adminApprovedBy = currentUser.uid;
+          lossPayload.adminApprovedAt = firebase.firestore.FieldValue.serverTimestamp();
+        }
+
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (snap.exists) {
+            const dupErr = new Error('Duplicate loss');
+            dupErr.code = 'already-exists';
+            throw dupErr;
+          }
+          tx.set(ref, lossPayload);
         });
 
-        if (initialStatus === 'approved' && matchedBoard && canMutate(matchedBoard.unit, 'edit') && matchedBoard.status !== 'Втрачений') {
+        if (initialStatus === 'approved' && matchedBoard && canUpdateBoardStatusFromLoss(matchedBoard.unit) && matchedBoard.status !== 'Втрачений') {
           await db.collection('uav_records').doc(matchedBoard.id).update({
             previousStatus: matchedBoard.status || 'Боєготовий',
             status: 'Втрачений',

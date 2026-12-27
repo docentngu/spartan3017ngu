@@ -189,6 +189,14 @@
     }
     input[disabled], select[disabled] { opacity: 0.65; cursor: not-allowed; }
 
+    .check-inline {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none;
+    }
+    .check-inline input[type="checkbox"] {
+      width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer;
+    }
+
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 7px 11px; border-radius: var(--r-sm); border: 1px solid var(--line-strong);
@@ -448,6 +456,10 @@
       <div class="section-head">
         <div id="boardsHeading" class="section-title green">Наявні борти (0 шт.)</div>
         <div class="row">
+          <label class="check-inline">
+            <input type="checkbox" id="showLostBoardsToggle">
+            Показати втрачені
+          </label>
           <button type="button" id="recCancelBtn" class="secondary hidden">Скасувати редагування</button>
         </div>
       </div>
@@ -490,6 +502,7 @@
               <option value="Справний">Справний</option>
               <option value="Ремонт">Ремонт</option>
               <option value="Резерв">Резерв</option>
+              <option value="Втрачений">Втрачений</option>
             </select>
           </div>
         </div>
@@ -552,7 +565,7 @@
         </div>
         <button type="submit" id="lossSubmitBtn" class="btn-primary-wide danger-solid" style="background:linear-gradient(135deg,#ef4444,#b91c1c); border-color:rgba(254,202,202,.3); box-shadow:0 10px 24px rgba(220,38,38,.28);">
           <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          Зафіксувати втрату (борт залишається в обліку)
+          Зафіксувати втрату (борт залишається в обліку до підтвердження)
         </button>
       </form>
 
@@ -828,9 +841,11 @@
     const filteredRecords = () => {
       const uavFilter = $('globalUavFilter')?.value || 'ALL';
       const unitFilter = $('globalUnitFilter')?.value || 'ALL';
+      const showLost = Boolean($('showLostBoardsToggle')?.checked);
       return state.records.filter(r =>
         (uavFilter === 'ALL' || r.uavType === uavFilter) &&
-        (unitFilter === 'ALL' || r.unit === unitFilter)
+        (unitFilter === 'ALL' || r.unit === unitFilter) &&
+        (showLost || r.status !== 'Втрачений')
       );
     };
 
@@ -868,13 +883,15 @@
       const recs = filteredRecords(), losses = filteredLosses(), cfg = roleCfg();
       const uavFilter = $('globalUavFilter')?.value || 'ALL';
       const showPilot = canViewPilot();
+      const showLost = Boolean($('showLostBoardsToggle')?.checked);
 
-      $('boardsHeading').textContent = `Наявні борти ${uavFilter !== 'ALL' ? `«${uavFilter}» ` : ''}(${recs.length} шт.)`;
+      $('boardsHeading').textContent = `${showLost ? 'Усі борти (включно з втраченими)' : 'Наявні борти'} ${uavFilter !== 'ALL' ? `«${uavFilter}» ` : ''}(${recs.length} шт.)`;
       $('kpiBoards').textContent = recs.length;
       $('kpiLosses').textContent = losses.length;
       $('lossesScopeBadge').textContent = cfg.lossesScope === 'all' ? 'Загальна таблиця втрат (усі підрозділи)' : `Втрати лише підрозділу: ${currentUser.unit}`;
 
-      $('activeBoardsList').innerHTML = state.records.map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${r.unit || ''}${r.mvo ? ' • ' + r.mvo : ''}${r.starlink ? ' • ' + r.starlink : ''}</option>`).join('');
+      const activeForLoss = state.records.filter(r => r.status !== 'Втрачений');
+      $('activeBoardsList').innerHTML = activeForLoss.map(r => `<option value="${r.serial || ''}">${r.uavType || ''} • ${r.unit || ''}${r.mvo ? ' • ' + r.mvo : ''}${r.starlink ? ' • ' + r.starlink : ''}</option>`).join('');
 
       $('recordsThead').innerHTML = `
         <tr>
@@ -890,7 +907,9 @@
         </tr>`;
 
       $('recordsTbody').innerHTML = recs.map((r, i) => {
+        const isLost = r.status === 'Втрачений';
         const okStatus = ['Боєготовий', 'Справний'].includes(r.status);
+        const statusCls = isLost ? 'badge-red' : (okStatus ? 'badge-ok' : 'badge-warn');
         return `
           <tr>
             <td class="mono">${i + 1}</td>
@@ -900,7 +919,7 @@
             <td><span class="badge">${r.unit || ''}</span></td>
             <td>${r.uavType || ''}</td>
             ${showPilot ? `<td>${r.pilot || '—'}</td>` : ''}
-            <td><span class="badge ${okStatus ? 'badge-ok' : 'badge-warn'}">${r.status || 'Боєготовий'}</span></td>
+            <td><span class="badge ${statusCls}">${r.status || 'Боєготовий'}</span></td>
             <td class="row">
               ${canMutate(r.unit, 'edit') ? `<button class="secondary" onclick="cycleStatus('${r.id}')">Стан</button><button class="secondary" onclick="editRecord('${r.id}')">Змінити</button>` : ''}
               ${canMutate(r.unit, 'delete') ? `<button class="danger" onclick="deleteDoc('uav_records','${r.id}')">✕</button>` : ''}
@@ -996,6 +1015,26 @@
 
       try {
         await db.collection('losses').doc(lossId).update(patch);
+
+        const matchedBoard = state.records.find(
+          r => r.unit === loss.unit && (r.serial || '').trim().toLowerCase() === (loss.serial || '').trim().toLowerCase()
+        );
+
+        if (matchedBoard && canMutate(matchedBoard.unit, 'edit')) {
+          if (nextStatus === 'approved' && matchedBoard.status !== 'Втрачений') {
+            await db.collection('uav_records').doc(matchedBoard.id).update({
+              previousStatus: matchedBoard.status || 'Боєготовий',
+              status: 'Втрачений',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          } else if (nextStatus === 'rejected' && matchedBoard.status === 'Втрачений') {
+            await db.collection('uav_records').doc(matchedBoard.id).update({
+              status: matchedBoard.previousStatus || 'Боєготовий',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+        }
+
         toast(`Статус втрати ${loss.serial}: ${APPROVAL_META[nextStatus]?.text || nextStatus}`, 'ok');
       } catch (err) {
         showError('Помилка погодження втрати: ' + err.message);
@@ -1006,7 +1045,8 @@
     window.cycleStatus = async (id) => {
       const r = state.records.find(x => x.id === id);
       if (!r || !canMutate(r.unit, 'edit')) return;
-      const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(r.status) + 1) % STATUS_CYCLE.length];
+      const idx = STATUS_CYCLE.indexOf(r.status);
+      const next = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
       try { await db.collection('uav_records').doc(id).update({ status: next, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); toast(`Стан борту ${r.serial}: ${next}`, 'ok'); }
       catch (err) { showError('Помилка зміни стану: ' + err.message); }
     };
@@ -1109,7 +1149,15 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        toast(`Втрату ${serial} зафіксовано (${APPROVAL_META[initialStatus]?.text}). Борт залишено в обліку.`, 'ok');
+        if (initialStatus === 'approved' && matchedBoard && canMutate(matchedBoard.unit, 'edit') && matchedBoard.status !== 'Втрачений') {
+          await db.collection('uav_records').doc(matchedBoard.id).update({
+            previousStatus: matchedBoard.status || 'Боєготовий',
+            status: 'Втрачений',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+
+        toast(`Втрату ${serial} зафіксовано (${APPROVAL_META[initialStatus]?.text}).`, 'ok');
         $('lossForm').reset(); $('lossDate').value = new Date().toISOString().slice(0, 10); populateSelects();
       } catch (err) {
         const isDup = err?.code === 'already-exists';
@@ -1120,7 +1168,7 @@
         toast(isDup ? 'Дублікат втрати заблоковано' : 'Помилка фіксації втрати', 'err');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Зафіксувати втрату (борт залишається в обліку)`;
+        btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Зафіксувати втрату (борт залишається в обліку до підтвердження)`;
       }
     });
 
@@ -1138,6 +1186,7 @@
 
     $('globalUavFilter').addEventListener('change', renderAll);
     $('globalUnitFilter').addEventListener('change', renderAll);
+    $('showLostBoardsToggle').addEventListener('change', renderAll);
     $('btnExportXlsx').addEventListener('click', () => {
       const showPilot = canViewPilot();
       const exportRecs = filteredRecords().map(({ pilot, ...rest }) => showPilot ? { ...rest, pilot } : rest);

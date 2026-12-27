@@ -14,36 +14,20 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
-      --bg-canvas: #05080f;
-      --bg-surface: #0b1120;
-      --bg-surface-2: #111a2e;
-      --bg-input: #070b14;
-      --line: rgba(148, 163, 184, 0.14);
-      --line-strong: rgba(148, 163, 184, 0.28);
-      --ink: #f8fafc;
-      --ink-2: #94a3b8;
-      --accent: #3b82f6;
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --ok: #10b981;
-      --ok-soft: rgba(16, 185, 129, 0.14);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.14);
+      --bg-canvas: #05080f; --bg-surface: #0b1120; --bg-surface-2: #111a2e; --bg-input: #070b14;
+      --line: rgba(148, 163, 184, 0.14); --line-strong: rgba(148, 163, 184, 0.28);
+      --ink: #f8fafc; --ink-2: #94a3b8; --accent: #3b82f6;
+      --danger: #ef4444; --danger-soft: rgba(239, 68, 68, 0.14);
+      --ok: #10b981; --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b; --warn-soft: rgba(245, 158, 11, 0.14);
       --r-xl: 18px; --r-lg: 14px; --r-md: 10px; --r-sm: 8px;
       --shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-canvas); color: var(--ink);
-      padding: 16px 18px 42px; min-height: 100dvh; font-size: 14px; line-height: 1.5;
-    }
+    body { font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-canvas); color: var(--ink); padding: 16px 18px 42px; min-height: 100dvh; font-size: 14px; line-height: 1.5; }
     .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
-    .card, .topbar, .nav-tabs {
-      background: rgba(11, 17, 32, 0.92); border: 1px solid var(--line);
-      border-radius: var(--r-xl); padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow);
-    }
+    .card, .topbar, .nav-tabs { background: rgba(11, 17, 32, 0.92); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 13px; }
     .brand-title { font-size: 16px; font-weight: 800; }
@@ -254,15 +238,8 @@
     };
 
     const UNIT_CODES = {
-      bbs:   'ББС',
-      bop_1: '1 БОП',
-      bop_2: '2 БОП',
-      bop_3: '3 БОП',
-      adn:   'АДН',
-      rptr:  'РПТР',
-      zrd:   'ЗРД',
-      bz:    'БЗ',
-      hq:    'УПРАВЛІННЯ'
+      bbs: 'ББС', bop_1: '1 БОП', bop_2: '2 БОП', bop_3: '3 БОП',
+      adn: 'АДН', rptr: 'РПТР', zrd: 'ЗРД', bz: 'БЗ', hq: 'УПРАВЛІННЯ'
     };
     const UNIT_TO_CODE = Object.fromEntries(Object.entries(UNIT_CODES).map(([k, v]) => [v, k]));
     const unitCode = (u) => UNIT_TO_CODE[u] || (u || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -335,9 +312,7 @@
     function showAuthError(msg) { $('authInfo').classList.add('hidden'); $('authError').textContent = msg; $('authError').classList.remove('hidden'); }
     function showAuthInfo(msg) { $('authError').classList.add('hidden'); $('authInfo').textContent = msg; $('authInfo').classList.remove('hidden'); }
 
-    function populateAuthSelects() {
-      $('regUnit').innerHTML = UNITS.map(u => `<option value="${u}">${unitLabel(u)}</option>`).join('');
-    }
+    function populateAuthSelects() { $('regUnit').innerHTML = UNITS.map(u => `<option value="${u}">${unitLabel(u)}</option>`).join(''); }
 
     function populateSelects() {
       const unitOptions = UNITS.map(u => `<option value="${u}">${unitLabel(u)}</option>`).join('');
@@ -508,9 +483,9 @@
       }
 
       btn.disabled = true; btn.textContent = 'Фіксуємо втрату...';
+      const ref = db.collection('losses').doc(lossDocId(unit, serial));
       try {
         const board = state.records.find(r => (r.serial || '').trim().toLowerCase() === serial.toLowerCase() && sameUnit(r.unit, unit));
-        const ref = db.collection('losses').doc(lossDocId(unit, serial));
         const snap = await ref.get();
         if (snap.exists) { const dup = new Error('Duplicate loss'); dup.code = 'already-exists'; throw dup; }
 
@@ -533,6 +508,7 @@
         toast(`Втрату ${serial} зафіксовано (${APPROVAL_META[initialStatus]?.text}).`, 'ok');
         $('lossForm').reset(); $('lossDate').value = new Date().toISOString().slice(0, 10); populateSelects();
       } catch (err) {
+        console.error('[UAV_LOSS_DEBUG]', { uid: currentUser.uid, role: currentUser.role, userUnit: currentUser.unit, unit, docId: ref.id, code: err?.code, message: err?.message });
         const isDup = err?.code === 'already-exists';
         showError(isDup ? `Втрату для борту № ${serial} у підрозділі ${unitLabel(unit)} вже зафіксовано.` : `Не вдалося зафіксувати втрату (${err.code || 'err'}): ${err.message}`);
         toast(isDup ? 'Дублікат втрати заблоковано' : 'Помилка фіксації втрати', 'err');

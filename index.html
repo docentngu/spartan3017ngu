@@ -508,12 +508,12 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 2: ЗАГАЛЬНА ТАБЛИЦЯ ВТРАТ -->
+    <!-- ВКЛАДКА 2: ТАБЛИЦЯ ВТРАТ -->
     <section id="tab-losses" class="card hidden">
       <div class="section-head">
         <div class="section-title red">
           <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          Загальна таблиця втрат
+          Таблиця втрат
         </div>
         <span id="lossesScopeBadge" class="badge badge-red"></span>
       </div>
@@ -685,8 +685,8 @@
       uav_service: { label: 'Служба БПЛА',              scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canCreateRecords: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
       tech_admin:  { label: 'Технічний адміністратор',  scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canCreateRecords: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
       hq_mod:      { label: 'Модератор управління',     scope: 'all',  lossesScope: 'all',  canManageUsers: false, canCreateRecords: true,  canEditAll: true,  canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: false },
-      unit_admin:  { label: 'Адміністратор підрозділу', scope: 'unit', lossesScope: 'all',  canManageUsers: false, canCreateRecords: true,  canEditAll: false, canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: true  },
-      unit_mod:    { label: 'Модератор підрозділу',   scope: 'unit', lossesScope: 'all',  canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
+      unit_admin:  { label: 'Адміністратор підрозділу', scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: true,  canEditAll: false, canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: true  },
+      unit_mod:    { label: 'Модератор підрозділу',   scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
       unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
     };
 
@@ -1186,7 +1186,7 @@
         $('tabUsersBtn').classList.toggle('hidden', !cfg.canManageUsers);
         $('scopeNotice').textContent = cfg.scope === 'all'
           ? 'Режим бригади: доступ до всіх підрозділів (екіпаж/пілот приховано).'
-          : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА — лише свій підрозділ; втрати — ${cfg.lossesScope === 'all' ? 'загальна таблиця всіх підрозділів' : 'лише свій підрозділ'}.`;
+          : `Обмеження підрозділу (${currentUser.unit}): облік БпЛА та втрати — лише свій підрозділ.`;
         populateSelects(); startSubscriptions();
       } catch (err) { await auth.signOut(); showAuthError('Помилка перевірки профілю: ' + (err.code ? `${err.code}: ${err.message}` : err.message)); }
     });

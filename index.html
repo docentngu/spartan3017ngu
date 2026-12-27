@@ -143,37 +143,33 @@
 
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
 
-    /* Компактна сітка форми додавання борту */
+    /* Компактна сітка форми додавання борту — один рядок на десктопі */
     .board-grid {
       display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-columns: 1.15fr 1.1fr 1.55fr 0.9fr 1.35fr 1.05fr;
       gap: 10px;
       margin-bottom: 12px;
       align-items: end;
     }
-    .col-serial { grid-column: span 2; }
-    .col-mvo { grid-column: span 2; }
-    .col-starlink { grid-column: span 3; }
-    .col-unit { grid-column: span 2; }
-    .col-status { grid-column: span 3; }
-    .col-type { grid-column: span 3; }
-    .col-pilot { grid-column: span 3; }
-    .col-status-wide { grid-column: span 6; }
-
-    .board-grid.has-pilot .col-status-wide { grid-column: span 3; }
-    .board-grid.has-pilot .col-type { grid-column: span 3; }
-    .board-grid.has-pilot .col-pilot { grid-column: span 3; }
-    .board-grid.has-pilot .col-unit { grid-column: span 3; }
+    .board-grid.has-pilot {
+      grid-template-columns: 1.05fr 1fr 1.35fr 0.85fr 1.25fr 1fr 1fr;
+    }
+    .board-grid > div {
+      min-width: 0;
+      grid-column: auto;
+    }
 
     @media (max-width: 1120px) {
-      .board-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .col-serial, .col-mvo, .col-unit, .col-status, .col-type, .col-pilot, .col-status-wide { grid-column: span 2; }
-      .col-starlink { grid-column: span 4; }
-      .board-grid.has-pilot .col-status-wide { grid-column: span 2; }
+      .board-grid,
+      .board-grid.has-pilot {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
     @media (max-width: 680px) {
-      .board-grid { grid-template-columns: 1fr; }
-      .board-grid > div, .board-grid.has-pilot > div { grid-column: span 1 !important; }
+      .board-grid,
+      .board-grid.has-pilot {
+        grid-template-columns: 1fr;
+      }
     }
 
     label { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 4px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -394,8 +390,8 @@
           <span id="userBadgeText">Користувач • Роль</span>
         </span>
         <span class="pill-live"><span class="dot-live"></span>Realtime</span>
-        <select id="globalUavFilter" style="width:auto; min-width:190px; height:38px;"></select>
-        <select id="globalUnitFilter" style="width:auto; min-width:150px; height:38px;"></select>
+        <select id="globalUavFilter" class="hidden" style="width:auto; min-width:190px; height:38px;"></select>
+        <select id="globalUnitFilter" class="hidden" style="width:auto; min-width:150px; height:38px;"></select>
         <button id="btnExportXlsx" class="secondary ok">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Експорт XLSX
@@ -453,11 +449,11 @@
       <form id="recordForm" class="board-box">
         <input type="hidden" id="recId">
         <div id="recordGrid" class="board-grid">
-          <div class="col-serial">
+          <div>
             <label for="recSerial">Серійний № *</label>
             <input id="recSerial" required placeholder="1000085973">
           </div>
-          <div class="col-mvo">
+          <div>
             <label for="recMvo">МВО</label>
             <input id="recMvo" list="mvoSuggestions" placeholder="Вкажіть МВО">
             <datalist id="mvoSuggestions">
@@ -465,23 +461,23 @@
               <option value="Склад РАО">
             </datalist>
           </div>
-          <div class="col-starlink">
+          <div>
             <label for="recStarlink">KIT Starlink</label>
             <input id="recStarlink" placeholder="KIT4M06639505KBW">
           </div>
-          <div class="col-unit">
+          <div>
             <label for="recUnit">Підрозділ *</label>
             <select id="recUnit" required></select>
           </div>
-          <div class="col-type">
+          <div>
             <label for="recType">Тип БпЛА *</label>
             <select id="recType" required></select>
           </div>
-          <div id="recPilotWrap" class="col-pilot hidden">
+          <div id="recPilotWrap" class="hidden">
             <label for="recPilot">Екіпаж / пілот</label>
             <input id="recPilot" placeholder="Позивний">
           </div>
-          <div class="col-status-wide">
+          <div>
             <label for="recStatus">Стан</label>
             <select id="recStatus">
               <option value="Боєготовий">Боєготовий</option>
@@ -518,28 +514,28 @@
 
       <form id="lossForm" class="board-box">
         <div class="board-grid">
-          <div class="col-serial">
+          <div>
             <label for="lossSerial">Серійний № *</label>
             <input id="lossSerial" list="activeBoardsList" required placeholder="1000085973">
             <datalist id="activeBoardsList"></datalist>
           </div>
-          <div class="col-mvo">
+          <div>
             <label for="lossMvo">МВО</label>
             <input id="lossMvo" list="mvoSuggestions" placeholder="Вкажіть МВО">
           </div>
-          <div class="col-unit">
+          <div>
             <label for="lossUnit">Підрозділ *</label>
             <select id="lossUnit" required></select>
           </div>
-          <div class="col-type">
+          <div>
             <label for="lossType">Тип БпЛА *</label>
             <select id="lossType" required></select>
           </div>
-          <div class="col-serial">
+          <div>
             <label for="lossDate">Дата втрати *</label>
             <input id="lossDate" type="date" required>
           </div>
-          <div class="col-starlink">
+          <div>
             <label for="lossReason">Причина / обставини *</label>
             <input id="lossReason" required placeholder="РЕБ / ППО / технічна">
           </div>
@@ -673,13 +669,13 @@
     ];
 
     const ROLES = {
-      hq_cmd:      { label: 'Управління частини',       scope: 'all',  lossesScope: 'all',  canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
-      uav_service: { label: 'Служба БПЛА',              scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
-      tech_admin:  { label: 'Технічний адміністратор',  scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
-      hq_mod:      { label: 'Модератор управління',     scope: 'all',  lossesScope: 'all',  canManageUsers: false, canEditAll: true,  canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: false },
-      unit_admin:  { label: 'Адміністратор підрозділу', scope: 'unit', lossesScope: 'all',  canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: true  },
-      unit_mod:    { label: 'Модератор підрозділу',   scope: 'unit', lossesScope: 'all',  canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
-      unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
+      hq_cmd:      { label: 'Управління частини',       scope: 'all',  lossesScope: 'all',  canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
+      uav_service: { label: 'Служба БПЛА',              scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canCreateRecords: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
+      tech_admin:  { label: 'Технічний адміністратор',  scope: 'all',  lossesScope: 'all',  canManageUsers: true,  canCreateRecords: true,  canEditAll: true,  canDeleteAll: true,  canEditOwnUnit: true,  canDeleteOwnUnit: true  },
+      hq_mod:      { label: 'Модератор управління',     scope: 'all',  lossesScope: 'all',  canManageUsers: false, canCreateRecords: true,  canEditAll: true,  canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: false },
+      unit_admin:  { label: 'Адміністратор підрозділу', scope: 'unit', lossesScope: 'all',  canManageUsers: false, canCreateRecords: true,  canEditAll: false, canDeleteAll: false, canEditOwnUnit: true,  canDeleteOwnUnit: true  },
+      unit_mod:    { label: 'Модератор підрозділу',   scope: 'unit', lossesScope: 'all',  canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false },
+      unit_pilot:  { label: 'Пілот підрозділу',       scope: 'unit', lossesScope: 'unit', canManageUsers: false, canCreateRecords: false, canEditAll: false, canDeleteAll: false, canEditOwnUnit: false, canDeleteOwnUnit: false }
     };
 
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
@@ -746,6 +742,10 @@
 
       const cfg = roleCfg();
       const showPilot = canViewPilot();
+      const canCreate = Boolean(cfg.canCreateRecords);
+      const isEditing = Boolean($('recId').value);
+
+      $('recordForm').classList.toggle('hidden', !canCreate && !isEditing);
       $('recPilotWrap').classList.toggle('hidden', !showPilot);
       $('recordGrid').classList.toggle('has-pilot', showPilot);
       if (!showPilot) $('recPilot').value = '';
@@ -789,18 +789,30 @@
       }
     }
 
-    const filteredRecords = () => state.records.filter(r => ($('globalUavFilter').value === 'ALL' || r.uavType === $('globalUavFilter').value) && ($('globalUnitFilter').value === 'ALL' || r.unit === $('globalUnitFilter').value));
+    const filteredRecords = () => {
+      const uavFilter = $('globalUavFilter')?.value || 'ALL';
+      const unitFilter = $('globalUnitFilter')?.value || 'ALL';
+      return state.records.filter(r =>
+        (uavFilter === 'ALL' || r.uavType === uavFilter) &&
+        (unitFilter === 'ALL' || r.unit === unitFilter)
+      );
+    };
+
     const filteredLosses = () => {
       const cfg = roleCfg();
+      const uavFilter = $('globalUavFilter')?.value || 'ALL';
+      const unitFilter = $('globalUnitFilter')?.value || 'ALL';
       return state.losses.filter(r => {
-        const uOk = cfg.lossesScope === 'unit' ? r.unit === currentUser.unit : ($('globalUnitFilter').value === 'ALL' || r.unit === $('globalUnitFilter').value);
-        return ($('globalUavFilter').value === 'ALL' || r.uavType === $('globalUavFilter').value) && uOk;
+        const uOk = cfg.lossesScope === 'unit'
+          ? r.unit === currentUser.unit
+          : (unitFilter === 'ALL' || r.unit === unitFilter);
+        return (uavFilter === 'ALL' || r.uavType === uavFilter) && uOk;
       });
     };
 
     function renderAll() {
       const recs = filteredRecords(), losses = filteredLosses(), cfg = roleCfg();
-      const uavFilter = $('globalUavFilter').value;
+      const uavFilter = $('globalUavFilter')?.value || 'ALL';
       const showPilot = canViewPilot();
 
       $('boardsHeading').textContent = `Наявні борти ${uavFilter !== 'ALL' ? `«${uavFilter}» ` : ''}(${recs.length} шт.)`;
@@ -911,6 +923,7 @@
     window.editRecord = (id) => {
       const r = state.records.find(x => x.id === id);
       if (!r || !canMutate(r.unit, 'edit')) return;
+      $('recordForm').classList.remove('hidden');
       $('recId').value = r.id; $('recSerial').value = r.serial || ''; $('recMvo').value = r.mvo || '';
       $('recStarlink').value = r.starlink || ''; $('recUnit').value = r.unit; $('recType').value = r.uavType;
       $('recPilot').value = canViewPilot() ? (r.pilot || '') : '';
@@ -941,6 +954,10 @@
     $('recordForm').addEventListener('submit', async (e) => {
       e.preventDefault(); showError('');
       const cfg = roleCfg(), id = $('recId').value;
+      if (!cfg.canCreateRecords && !id) {
+        showError('Роль «Пілот підрозділу» не має права додавати борти на облік.');
+        return;
+      }
       const existing = id ? state.records.find(x => x.id === id) : null;
       const payload = {
         unit: cfg.scope === 'all' ? $('recUnit').value : currentUser.unit,
